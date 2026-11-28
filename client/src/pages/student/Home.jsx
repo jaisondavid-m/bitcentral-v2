@@ -98,7 +98,7 @@ function HomeContent() {
         {/* Cards Grid */}
         {isPending ? (
           <section
-            className="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6"
             aria-label="Loading resources"
           >
             {[1, 2, 3, 4, 5, 6, 7, 8].map((_, index) => (
@@ -107,7 +107,7 @@ function HomeContent() {
           </section>
         ) : filteredCards.length > 0 ? (
           <section
-            className="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6"
             aria-label="Available resources"
           >
             {filteredCards.map((card, index) => (
