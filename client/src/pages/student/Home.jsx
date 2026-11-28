@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import api from "@/api/axios.js";
 import { Card } from "@/components/cards/HomeCard.jsx";
 import { HomeCardSkeleton } from "@/components/cards/HomeCardSkeleton.jsx";
+import HomeAdCard from "@/components/cards/HomeAdCard.jsx";
 import SearchBar from "@/components/common/SearchBar.jsx";
 import Fuse from "fuse.js";
 import { useAuth } from "@/context/StudentContext.jsx";
@@ -110,16 +111,20 @@ function HomeContent() {
             aria-label="Available resources"
           >
             {filteredCards.map((card, index) => (
-              <Card
-                key={card.id || index}
-                id={card.id}
-                name={card.name}
-                description={card.description}
-                link={card.link}
-                img={card.img}
-                icon={card.icon}
-                btntext={card.btntext}
-              />
+              <React.Fragment key={card.id || index}>
+                <Card
+                  id={card.id}
+                  name={card.name}
+                  description={card.description}
+                  link={card.link}
+                  img={card.img}
+                  icon={card.icon}
+                  btntext={card.btntext}
+                />
+                {index === 5 && (
+                  <HomeAdCard key="home-grid-ad-after-6" />
+                )}
+              </React.Fragment>
             ))}
           </section>
         ) : (
