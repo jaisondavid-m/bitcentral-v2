@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { DotLottie } from '@lottiefiles/dotlottie-web';
 import { getLottieBuffer as getPreloadedBuffer, getLottieBufferSync, LOTTIE_FILES } from '@/utils/lottiePreloader';
 
 // Re-export for backward compatibility
@@ -15,9 +14,12 @@ function FullScreenLoader({ message = 'Checking your session securely...' }) {
     let dotLottie = null;
     let mounted = true;
 
-    const initAnimation = (buffer) => {
+    const initAnimation = async (buffer) => {
       if (!canvasRef.current || !mounted) return;
       try {
+        const { DotLottie } = await import('@lottiefiles/dotlottie-web');
+        if (!canvasRef.current || !mounted) return;
+
         const options = {
           canvas: canvasRef.current,
           loop: true,

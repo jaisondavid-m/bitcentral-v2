@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { auth, logout, getStoredToken, getCurrentUser } from "@/config/auth.js";
 import { getMeProfile } from "@/api/axios.js";
+import { hasValidAuthCookie } from "@/utils/cookieAuth.js";
 
 const AuthContext = createContext();
 
@@ -121,7 +122,7 @@ export const StudentContext = ({ children }) => {
   const [user, setUser] = useState(initialUser);
   const [student, setStudent] = useState(() => (initialUser?.email ? decodeCollegeEmail(initialUser.email) : null));
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(Boolean(initialUser));
+  const [loading, setLoading] = useState(false);
   const [accessDeniedMessage, setAccessDeniedMessage] = useState("");
   const hydratedEmailRef = useRef("");
 
@@ -129,7 +130,23 @@ export const StudentContext = ({ children }) => {
     let cancelled = false;
 
     const checkAuthState = async () => {
-      setLoading(true);
+      const hasToken = Boolean(getStoredToken() || hasValidAuthCookie());
+      if (!hasToken) {
+        if (!cancelled) {
+          setUser(null);
+          setStudent(null);
+          setProfile(null);
+          setLoading(false);
+          hydratedEmailRef.current = "";
+        }
+        return;
+      }
+
+      // Only show loader if we have a token but haven't resolved initialUser claims yet
+      if (!initialUser) {
+        setLoading(true);
+      }
+
       try {
         const backendProfile = await getMeProfile();
         if (backendProfile?.email && !cancelled) {

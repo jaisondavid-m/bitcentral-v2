@@ -17,17 +17,15 @@ export default function LandingPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (loading) return;
-
     const validCookieToken = hasValidAuthCookie();
     const isLoggedInUser = Boolean(user && isAllowedEmail(user.email));
 
     if (isLoggedInUser || validCookieToken) {
       navigate("/home", { replace: true });
     }
-  }, [user, loading, navigate]);
+  }, [user, navigate]);
 
-  if (loading) {
+  if (loading && (hasValidAuthCookie() || user)) {
     return <FullScreenLoader />;
   }
 

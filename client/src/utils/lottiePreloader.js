@@ -64,5 +64,11 @@ export function getLottieBufferSync(url) {
   return lottieCache.get(url) || null;
 }
 
-// Trigger pre-fetching of all lotties immediately on module load
-preloadAllLotties();
+// Pre-fetch lotties only when browser is completely idle so entrance is not delayed
+if (typeof window !== "undefined") {
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(() => preloadAllLotties(), { timeout: 3500 });
+  } else {
+    setTimeout(preloadAllLotties, 2500);
+  }
+}
