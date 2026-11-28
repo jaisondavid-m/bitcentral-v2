@@ -4,7 +4,7 @@ import DynamicIcon from "@/components/common/DynamicIcon.jsx";
 import { ArrowUpRight } from "lucide-react";
 import { haptics } from "@/utils/haptics.js";
 
-export function Card({ id, name, description, link, img, icon, btntext }) {
+export function Card({ id, name, description, link, img, icon, btntext, showImageOnMobile = false }) {
   const navigate = useNavigate();
 
   const handleNavigate = () => {
@@ -23,8 +23,8 @@ export function Card({ id, name, description, link, img, icon, btntext }) {
       aria-label={`Open ${name}`}
     >
       <div className="flex-1 flex flex-col">
-        {/* Desktop / Tablet image & icon container */}
-        <div className="hidden sm:block relative w-full h-40 sm:h-44 md:h-48 lg:h-52 mx-auto overflow-hidden rounded-xl border border-zinc-900 bg-zinc-100 dark:border-white dark:bg-zinc-800/60 shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-[1.5px_1.5px_0px_#ffffff] mb-3 sm:mb-3.5 shrink-0">
+        {/* Desktop / Tablet image & icon container (or mobile when paired with ad card) */}
+        <div className={`${showImageOnMobile ? "block" : "hidden sm:block"} relative w-full h-36 sm:h-44 md:h-48 lg:h-52 mx-auto overflow-hidden rounded-xl border border-zinc-900 bg-zinc-100 dark:border-white dark:bg-zinc-800/60 shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-[1.5px_1.5px_0px_#ffffff] mb-3 sm:mb-3.5 shrink-0`}>
           {img ? (
             <img
               src={img}
