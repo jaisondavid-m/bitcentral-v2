@@ -1,10 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Mail, Phone } from "lucide-react";
+import FooterAd from "@/components/common/FooterAd.jsx";
 
 export default function Footer() {
   return (
-    <footer className="mt-14 border-t border-zinc-900 bg-blue-600 text-white transition-colors dark:border-white dark:bg-blue-950">
+    <>
+      <FooterAd />
+      <footer className="border-t border-zinc-900 bg-blue-600 text-white transition-colors dark:border-white dark:bg-blue-950">
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
           {/* Brand stamp & copyright */}
@@ -87,5 +90,6 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

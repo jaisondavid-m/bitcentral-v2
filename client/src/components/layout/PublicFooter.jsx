@@ -2,10 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { GraduationCap, Mail } from "lucide-react";
 import { developerProfile } from "@/content/publicContent.js";
+import FooterAd from "@/components/common/FooterAd.jsx";
 
 export default function PublicFooter() {
   return (
-    <footer className="public-footer">
+    <>
+      <FooterAd />
+      <footer className="public-footer">
       <div className="public-footer__inner">
         <div className="public-footer__grid">
           {/* Brand Col */}
@@ -101,5 +104,6 @@ export default function PublicFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
