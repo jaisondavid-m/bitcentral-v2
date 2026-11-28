@@ -120,10 +120,10 @@ function HomeContent() {
                   img={card.img}
                   icon={card.icon}
                   btntext={card.btntext}
-                  showImageOnMobile={index === 6}
+                  showImageOnMobile={index === 8}
                 />
-                {index === 5 && (
-                  <HomeAdCard key="home-grid-ad-after-6" />
+                {index === 7 && (
+                  <HomeAdCard key="home-grid-ad-9th" />
                 )}
               </React.Fragment>
             ))}
