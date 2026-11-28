@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from "react";
-import { Sparkles } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 
 /**
- * Standard single-cell ad card matching BitCentral's neo-brutalist card size.
- * Fits into a single grid cell alongside other cards (1-col on mobile, 1-col on desktop).
+ * Native in-grid ad card matching the exact dimensions, structure,
+ * and styling of BitCentral's HomeCard (frame, title, description, button).
  */
 export function HomeAdCard({ slotId = "1109848676" }) {
   const pushedRef = useRef(false);
@@ -26,35 +26,41 @@ export function HomeAdCard({ slotId = "1109848676" }) {
       className="group flex flex-col justify-between h-full overflow-hidden rounded-xl sm:rounded-2xl border border-zinc-900 bg-white p-3.5 sm:p-4.5 md:p-5 shadow-[2px_2px_0px_#18181b] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[2px_2px_0px_#ffffff] dark:hover:shadow-[4px_4px_0px_#ffffff]"
     >
       <div className="flex-1 flex flex-col">
-        {/* Top Header: Badge & Ad label */}
-        <div className="flex items-center justify-between mb-2">
-          <span className="inline-flex items-center gap-1 rounded-md border border-zinc-900 bg-amber-300 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-zinc-900 shadow-[1.5px_1.5px_0px_#18181b] dark:border-white dark:bg-amber-400 dark:shadow-[1.5px_1.5px_0px_#ffffff]">
-            <Sparkles className="h-3 w-3 stroke-[2.5]" />
-            Sponsored
-          </span>
-          <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest dark:text-zinc-500">
-            Ad
-          </span>
-        </div>
-
-        {/* Ad container inside the card */}
-        <div className="flex-1 flex items-center justify-center w-full min-h-[140px] sm:min-h-[180px] overflow-hidden rounded-xl border border-dashed border-zinc-300/80 bg-zinc-50/70 p-1 dark:border-zinc-700/80 dark:bg-zinc-900/60 my-1">
+        {/* Ad display frame matching HomeCard's image container */}
+        <div className="relative w-full h-36 sm:h-44 md:h-48 lg:h-52 mx-auto overflow-hidden rounded-xl border border-zinc-900 bg-zinc-100 dark:border-white dark:bg-zinc-800/60 shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-[1.5px_1.5px_0px_#ffffff] mb-3 sm:mb-3.5 shrink-0 flex items-center justify-center p-1">
           <ins
             className="adsbygoogle"
-            style={{ display: "block", width: "100%", height: "100%", minHeight: "130px", textAlign: "center" }}
+            style={{ display: "block", width: "100%", height: "100%", textAlign: "center" }}
             data-ad-client="ca-pub-3448484444007213"
             data-ad-slot={slotId}
             data-ad-format="rectangle, auto"
             data-full-width-responsive="true"
           />
         </div>
+
+        {/* Feature Title */}
+        <div className="flex items-center justify-between gap-1.5 min-h-[2.25rem] sm:min-h-0">
+          <h3 className="line-clamp-2 sm:line-clamp-1 text-xs font-black sm:text-base tracking-tight text-zinc-900 dark:text-zinc-50">
+            Featured Partner
+          </h3>
+          <span className="shrink-0 inline-flex items-center gap-0.5 rounded border border-zinc-900 bg-amber-300 px-1.5 py-0.5 text-[9px] font-black uppercase text-zinc-900 shadow-[1px_1px_0px_#18181b] dark:border-white dark:bg-amber-400 dark:shadow-[1px_1px_0px_#ffffff]">
+            <Sparkles className="h-2.5 w-2.5 stroke-[2.5]" />
+            Ad
+          </span>
+        </div>
+
+        {/* Description */}
+        <p className="hidden sm:block mt-1 line-clamp-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          Relevant tools, learning resources, and offers for students.
+        </p>
       </div>
 
-      {/* Bottom Footer Note */}
-      <div className="mt-2 text-center">
-        <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">
-          Partner Promotion
-        </span>
+      {/* Action Button styled identically to other cards */}
+      <div
+        className="mt-3 sm:mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border border-zinc-900 bg-blue-600 px-3 py-2 sm:py-2.5 text-xs sm:text-sm font-black text-white shadow-[2px_2px_0px_#18181b] transition-all hover:bg-blue-700 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none dark:border-white dark:shadow-[2px_2px_0px_#ffffff] cursor-pointer"
+      >
+        <span>Sponsored</span>
+        <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.5]" />
       </div>
     </article>
   );
