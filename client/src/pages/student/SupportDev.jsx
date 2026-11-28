@@ -482,22 +482,14 @@ export default function SupportDev() {
               </p>
             </div>
 
-            {/* 3 Feature Cards */}
-            <div className="grid grid-cols-3 gap-2.5">
+            {/* 2 Feature Cards */}
+            <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-xl border border-zinc-900 bg-white p-3 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
                 <div className="rounded-md border border-zinc-900 bg-blue-50 p-1.5 text-blue-600 dark:border-white dark:bg-blue-950/80 dark:text-blue-400 w-fit shadow-[1px_1px_0px_#18181b] dark:shadow-[1px_1px_0px_#ffffff]">
                   <Server className="h-4 w-4" />
                 </div>
                 <h3 className="mt-2 text-xs font-black text-zinc-900 dark:text-white">Cloud Server</h3>
                 <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5">High speed delivery</p>
-              </div>
-
-              <div className="rounded-xl border border-zinc-900 bg-white p-3 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
-                <div className="rounded-md border border-zinc-900 bg-blue-50 p-1.5 text-blue-600 dark:border-white dark:bg-blue-950/80 dark:text-blue-400 w-fit shadow-[1px_1px_0px_#18181b] dark:shadow-[1px_1px_0px_#ffffff]">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-                <h3 className="mt-2 text-xs font-black text-zinc-900 dark:text-white">100% Ad-Free</h3>
-                <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5">Clean student UX</p>
               </div>
 
               <div className="rounded-xl border border-zinc-900 bg-white p-3 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
