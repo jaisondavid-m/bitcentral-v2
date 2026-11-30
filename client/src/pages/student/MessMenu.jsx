@@ -118,8 +118,8 @@ const MessMenu = () => {
   }, [menu]);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-3 py-4 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors sm:px-4 sm:py-6 md:px-6">
-      <div className="mx-auto w-full max-w-5xl">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-3 py-4 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors sm:px-4 sm:py-6 md:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1720px]">
         <PageWithDesktopAd>
           <div className="rounded-2xl border border-zinc-900 bg-white p-4 shadow-[4px_4px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[4px_4px_0px_#ffffff] sm:p-5 md:p-6 mb-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

@@ -243,7 +243,7 @@ function LeaveDetailsContent() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] py-6 sm:py-10 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors">
-      <div className="mx-auto max-w-6xl px-3 sm:px-6">
+      <div className="mx-auto max-w-[1720px] px-3 sm:px-6 lg:px-8">
         <PageWithDesktopAd>
           <div className="mb-6 sm:mb-8 flex items-center justify-between">
           <div>

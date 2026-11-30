@@ -9,7 +9,7 @@ export default function PCDP() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-4 py-8 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors sm:px-6 lg:px-8">
-      <main className="mx-auto max-w-6xl">
+      <main className="mx-auto max-w-[1720px]">
         <PageWithDesktopAd>
           <section className="rounded-2xl border border-zinc-900 bg-white p-6 shadow-[4px_4px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[4px_4px_0px_#ffffff] sm:p-8">
           <div className="mb-8 text-center">

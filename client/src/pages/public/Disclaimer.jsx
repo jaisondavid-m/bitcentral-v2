@@ -28,7 +28,7 @@ export default function Disclaimer() {
       </section>
 
       {/* Content */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1720px] px-4 py-8 sm:px-6 lg:px-8">
         <PageWithDesktopAd className="space-y-8">
           <div className="rounded-xl border border-zinc-900 bg-white p-6 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
           <h2 className="text-xl font-black text-zinc-900 dark:text-white flex items-center gap-2">

@@ -16,8 +16,8 @@ export default function DesktopSideAd({
   format = "auto",
   sticky = true,
   className = "",
-  height = "calc(100vh - 7.5rem)",
-  width = "280px",
+  height = "min(calc(100vh - 9.5rem), 560px)",
+  width = "240px",
 }) {
   const insRef = useRef(null);
   const pushedRef = useRef(false);
@@ -87,8 +87,8 @@ export default function DesktopSideAd({
         height: height,
       }}
     >
-      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-900 bg-white p-3 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff] text-center">
-        <span className="mb-1.5 shrink-0 block text-[10px] font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-900 bg-white p-2.5 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff] text-center">
+        <span className="mb-1 shrink-0 block text-[10px] font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
           Advertisement
         </span>
 
