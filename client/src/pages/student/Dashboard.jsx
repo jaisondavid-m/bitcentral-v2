@@ -14,6 +14,7 @@ import { logout } from "@/config/auth.js";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { haptics } from "@/utils/haptics.js";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 
 function formatAuthDate(dateValue) {
   if (!dateValue) return "-";
@@ -50,8 +51,9 @@ function Dashboard() {
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-4 py-6 sm:px-6 lg:px-8 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors">
-      <div className="mx-auto max-w-4xl">
-        {/* Profile Header */}
+      <div className="mx-auto max-w-6xl">
+        <PageWithDesktopAd>
+          {/* Profile Header */}
         <div className="mb-6 overflow-hidden rounded-2xl border border-zinc-900 bg-blue-600 shadow-[4px_4px_0px_#18181b] dark:border-white dark:bg-blue-950 dark:shadow-[4px_4px_0px_#ffffff]">
           <div className="px-6 py-8 sm:px-8">
             <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
@@ -173,6 +175,7 @@ function Dashboard() {
         </div>
 
         <PageBottomAd />
+        </PageWithDesktopAd>
       </div>
     </main>
   );

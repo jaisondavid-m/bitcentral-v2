@@ -29,6 +29,7 @@ import { getSponsorsLeaderboard, getMeProfile, checkUserContribution, createSpon
 import { processLeaderboardData, isCurrentUserSponsor } from "@/utils/sponsorUtils.js";
 import SearchableDepartmentSelect from "@/components/common/SearchableDepartmentSelect.jsx";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 
 const loadRazorpayScript = () => {
   return new Promise((resolve) => {
@@ -448,8 +449,9 @@ export default function SupportDev() {
   return (
     <div className="w-full min-h-screen py-6 lg:py-10 bg-[#f8fafc] text-zinc-900 transition-colors duration-300 dark:bg-[#090d16] dark:text-zinc-50">
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="w-full grid gap-6 lg:grid-cols-12 lg:items-start">
+      <main className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <PageWithDesktopAd>
+          <div className="w-full grid gap-6 lg:grid-cols-12 lg:items-start">
 
           {/* Left Column: Hero & Clean CTA */}
           <motion.div
@@ -854,8 +856,9 @@ export default function SupportDev() {
 
         </div>
 
-        <PageBottomAd />
-      </main>
+            <PageBottomAd />
+          </PageWithDesktopAd>
+        </main>
 
       {/* Donation Modal Popup */}
       <AnimatePresence>

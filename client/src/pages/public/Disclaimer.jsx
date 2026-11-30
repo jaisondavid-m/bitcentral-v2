@@ -3,6 +3,7 @@ import { AlertTriangle, Building2, CheckCircle2, GraduationCap, Info, Mail, Shie
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 import { developerProfile } from "@/content/publicContent.js";
 
 export default function Disclaimer() {
@@ -27,8 +28,9 @@ export default function Disclaimer() {
       </section>
 
       {/* Content */}
-      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-        <div className="rounded-xl border border-zinc-900 bg-white p-6 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <PageWithDesktopAd className="space-y-8">
+          <div className="rounded-xl border border-zinc-900 bg-white p-6 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
           <h2 className="text-xl font-black text-zinc-900 dark:text-white flex items-center gap-2">
             <Building2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             1. Independent Student Platform Status
@@ -93,9 +95,9 @@ export default function Disclaimer() {
             </p>
           </div>
         </div>
-      </section>
-
-      <PageBottomAd />
+            <PageBottomAd />
+          </PageWithDesktopAd>
+        </section>
 
       <PublicFooter />
     </main>

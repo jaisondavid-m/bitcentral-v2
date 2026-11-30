@@ -2,14 +2,16 @@ import React from 'react';
 import { Download, Smartphone } from 'lucide-react';
 import { FaGoogle, FaApple } from 'react-icons/fa';
 import PageBottomAd from '@/components/common/PageBottomAd.jsx';
+import PageWithDesktopAd from '@/components/common/PageWithDesktopAd.jsx';
 
 export default function PCDP() {
   const setupLink = 'psapp://onboard?org=bitsathy&url=https%3A%2F%2Fps.bitsathy.ac.in%2Fapi%2Fps_app_v2';
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-4 py-8 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors sm:px-6 lg:px-8">
-      <main className="mx-auto max-w-4xl">
-        <section className="rounded-2xl border border-zinc-900 bg-white p-6 shadow-[4px_4px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[4px_4px_0px_#ffffff] sm:p-8">
+      <main className="mx-auto max-w-6xl">
+        <PageWithDesktopAd>
+          <section className="rounded-2xl border border-zinc-900 bg-white p-6 shadow-[4px_4px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[4px_4px_0px_#ffffff] sm:p-8">
           <div className="mb-8 text-center">
             <div className="mb-4 inline-flex items-center gap-2 rounded-lg border border-zinc-900 bg-blue-600 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-[2px_2px_0px_#18181b] dark:border-white dark:shadow-[2px_2px_0px_#ffffff]">
               <Smartphone className="h-3.5 w-3.5" />
@@ -104,8 +106,9 @@ export default function PCDP() {
           </section>
         </section>
 
-        <PageBottomAd />
-      </main>
-    </div>
+            <PageBottomAd />
+          </PageWithDesktopAd>
+        </main>
+      </div>
   );
 }

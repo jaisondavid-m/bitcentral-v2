@@ -4,6 +4,7 @@ import { Calendar, Clock, ChevronRight, AlertCircle, RotateCcw } from "lucide-re
 import api from "@/api/axios.js";
 import { haptics } from "@/utils/haptics.js";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 
 const leaveQueryClient = new QueryClient({
   defaultOptions: {
@@ -242,8 +243,9 @@ function LeaveDetailsContent() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] py-6 sm:py-10 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors">
-      <div className="mx-auto max-w-4xl px-3 sm:px-6">
-        <div className="mb-6 sm:mb-8 flex items-center justify-between">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
+        <PageWithDesktopAd>
+          <div className="mb-6 sm:mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight">Leave Schedule</h1>
             <p className="mt-1 text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400">Track current, upcoming, and past official leaves.</p>
@@ -295,7 +297,8 @@ function LeaveDetailsContent() {
           </div>
         )}
 
-        <PageBottomAd />
+          <PageBottomAd />
+        </PageWithDesktopAd>
       </div>
     </div>
   );

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import api from "@/api/axios.js";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 
 // Helper to format date string "DD-MM-YYYY" into a readable display
 function formatDisplayDate(dateStr) {
@@ -165,8 +166,9 @@ const ExamHallMembers = () => {
   return (
     <div className={isDark ? "dark" : ""}>
       <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-4 py-6 md:py-8 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors">
-        <div className="mx-auto max-w-5xl space-y-4">
-          {/* ── Top Navigation & Title Bar ── */}
+        <div className="mx-auto max-w-7xl">
+          <PageWithDesktopAd className="space-y-4">
+            {/* ── Top Navigation & Title Bar ── */}
           <div className="overflow-hidden rounded-2xl border border-zinc-900 bg-white p-4 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
@@ -471,7 +473,8 @@ const ExamHallMembers = () => {
             </>
           )}
 
-          <PageBottomAd />
+            <PageBottomAd />
+          </PageWithDesktopAd>
         </div>
       </div>
     </div>

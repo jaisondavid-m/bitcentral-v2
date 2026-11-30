@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState, useRef } from "react";
 import { getFacultyDirectory, getApiBaseUrl } from "@/api/axios.js";
 import { getStoredToken } from "@/config/auth.js";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 import {
   AlertCircle,
   Building2,
@@ -341,8 +342,9 @@ export default function FacultyDirectory() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-3 py-4 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors sm:px-6 sm:py-8 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        {/* Page Title & Count */}
+      <div className="mx-auto max-w-[1720px]">
+        <PageWithDesktopAd>
+          {/* Page Title & Count */}
         <div className="mb-3.5 flex items-center justify-between sm:mb-6">
           <h1 className="text-xl font-black text-zinc-900 dark:text-white sm:text-3xl tracking-tight">
             Faculty Directory
@@ -587,7 +589,8 @@ export default function FacultyDirectory() {
         </>
       )}
 
-      <PageBottomAd />
+        <PageBottomAd />
+      </PageWithDesktopAd>
 
         {/* Big Confirmation Call Modal */}
         {activeCallModal && (

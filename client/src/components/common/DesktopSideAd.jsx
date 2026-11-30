@@ -80,7 +80,7 @@ export default function DesktopSideAd({
   return (
     <aside
       aria-label="Sponsored Content"
-      className={`shrink-0 ${sticky ? "sticky top-20" : ""} ${className || "hidden lg:block"}`}
+      className={`shrink-0 ${sticky ? "sticky top-20" : ""} ${className || "hidden xl:block"}`}
       style={{
         width: width === "100%" ? "100%" : width,
         maxHeight: height,

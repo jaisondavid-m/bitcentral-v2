@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 
 const sections = [
   {
@@ -61,8 +62,9 @@ function PrivacyPolicy() {
   return (
     <main className="min-h-screen bg-[#f8fafc] text-zinc-900 dark:bg-[#090d16] dark:text-zinc-50 transition-colors">
       <PublicNav />
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-zinc-900 bg-white p-8 shadow-[4px_4px_0px_#18181b] sm:p-10 dark:border-white dark:bg-[#111827] dark:shadow-[4px_4px_0px_#ffffff]">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <PageWithDesktopAd>
+          <div className="rounded-2xl border border-zinc-900 bg-white p-8 shadow-[4px_4px_0px_#18181b] sm:p-10 dark:border-white dark:bg-[#111827] dark:shadow-[4px_4px_0px_#ffffff]">
           <div className="inline-flex items-center gap-2 rounded-lg border border-zinc-900 bg-blue-600 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-[2px_2px_0px_#18181b] dark:border-white dark:shadow-[2px_2px_0px_#ffffff]">
             BIT CENTRAL
           </div>
@@ -106,10 +108,10 @@ function PrivacyPolicy() {
             <Link className="text-blue-600 hover:underline dark:text-blue-400" to="/faq">FAQ</Link>
             <Link className="text-blue-600 hover:underline dark:text-blue-400" to="/contact">Contact</Link>
           </nav>
+            <PageBottomAd />
+          </PageWithDesktopAd>
         </div>
       </div>
-
-      <PageBottomAd />
 
       <PublicFooter />
     </main>

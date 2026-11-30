@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Calendar, Clock, Compass, FileText, Filter, Gradu
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 import { GUIDE_CATEGORIES, GUIDES_DATA } from "@/content/guidesData.js";
 
 export default function GuidesIndex() {
@@ -73,8 +74,9 @@ export default function GuidesIndex() {
       </section>
 
       {/* Guide Cards Grid */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between border-b border-zinc-900 pb-4 dark:border-white">
+      <section className="mx-auto max-w-[1720px] px-4 py-12 sm:px-6 lg:px-8">
+        <PageWithDesktopAd>
+          <div className="flex items-center justify-between border-b border-zinc-900 pb-4 dark:border-white">
           <h2 className="text-xl font-black text-zinc-900 dark:text-white">
             Available Guides ({filteredGuides.length})
           </h2>
@@ -136,6 +138,7 @@ export default function GuidesIndex() {
             ))}
           </div>
         )}
+        </PageWithDesktopAd>
       </section>
 
       {/* Public vs Protected Notice Callout */}

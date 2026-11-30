@@ -8,6 +8,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import api from "@/api/axios.js";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import PageWithDesktopAd from "@/components/common/PageWithDesktopAd.jsx";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -378,9 +379,10 @@ export default function ExamHallDownload() {
     <div className={isDark ? "dark" : ""}>
       {/* light: very pale blue-white bg  |  dark: deep navy bg */}
       <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] px-4 py-8 dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors">
-        <div className="mx-auto max-w-2xl space-y-6">
+        <div className="mx-auto max-w-5xl">
+          <PageWithDesktopAd className="space-y-6">
 
-          {/* ── Header card ── */}
+            {/* ── Header card ── */}
           <div className="overflow-hidden rounded-2xl bg-white p-4 border border-zinc-900 shadow-[3px_3px_0px_#18181b] dark:bg-[#111827] dark:border-white dark:shadow-[3px_3px_0px_#ffffff]">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -552,7 +554,8 @@ export default function ExamHallDownload() {
               </div>
             </div>
 
-            <PageBottomAd />
+              <PageBottomAd />
+            </PageWithDesktopAd>
           </div>
         </div>
       </div>
