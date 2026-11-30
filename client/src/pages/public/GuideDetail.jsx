@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Calendar, CheckCircle2, ChevronRight, 
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import DesktopSideAd from "@/components/common/DesktopSideAd.jsx";
 import GuideVisual from "@/components/features/GuideVisual.jsx";
 import { GUIDES_DATA } from "@/content/guidesData.js";
 
@@ -286,6 +287,14 @@ export default function GuideDetail() {
                 Login to BIT Central
               </Link>
             </div>
+
+            {/* Desktop Sidebar Ad */}
+            <DesktopSideAd
+              width="100%"
+              minHeight="250px"
+              sticky={false}
+              className="!block"
+            />
 
             {/* Quick Links */}
             <div className="rounded-xl border border-zinc-900 bg-white p-5 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
