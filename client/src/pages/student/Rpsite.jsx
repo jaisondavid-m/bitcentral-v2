@@ -285,7 +285,7 @@ function RpsiteContent() {
             className="relative flex h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-t-2xl border border-zinc-900 bg-white shadow-[6px_6px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[6px_6px_0px_#ffffff] sm:rounded-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="h-full overflow-auto p-3 sm:p-5">
+            <div className="h-full overflow-y-auto overflow-x-hidden p-2 sm:p-5">
               <Leaderboard onClose={() => setShowLeaderboard(false)} />
             </div>
           </div>

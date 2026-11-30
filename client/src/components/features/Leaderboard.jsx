@@ -219,7 +219,7 @@ export default function Leaderboard({ onClose }) {
                 </div>
             </div>
 
-            <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <div className="grid w-full min-w-0 max-w-full gap-4 p-3 sm:gap-5 sm:p-6 lg:grid-cols-[300px_minmax(0,1fr)]">
                 <aside className={`${showFilters ? "block" : "hidden lg:block"} space-y-4`}>
                     <div className="rounded-xl border border-zinc-900 bg-blue-50/40 p-4 dark:border-white dark:bg-zinc-800/60 shadow-[2px_2px_0px_#18181b] dark:shadow-[2px_2px_0px_#ffffff]">
                         <p className="mb-2 text-[11px] font-black uppercase tracking-[0.24em] text-zinc-600 dark:text-zinc-300">
@@ -313,7 +313,7 @@ export default function Leaderboard({ onClose }) {
                     </div>
                 </aside>
 
-                <main className="space-y-4">
+                <main className="w-full min-w-0 max-w-full space-y-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="rounded-xl border border-zinc-900 bg-white p-4 shadow-[2px_2px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[2px_2px_0px_#ffffff]">
                             <p className="text-[10px] font-black uppercase tracking-[0.24em] text-blue-700 dark:text-blue-300">Year</p>
@@ -332,14 +332,14 @@ export default function Leaderboard({ onClose }) {
                             </p>
                             {avgLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600 dark:text-blue-300" />}
                         </div>
-                        <div className="grid grid-cols-4 gap-2">
+                        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                             {averageItems.map((item) => (
                                 <div
                                     key={item.key}
-                                    className="rounded-lg border border-zinc-900 bg-blue-50/70 px-2 py-2 text-center dark:border-white dark:bg-zinc-800/80 shadow-[1px_1px_0px_#18181b] dark:shadow-[1px_1px_0px_#ffffff]"
+                                    className="rounded-lg border border-zinc-900 bg-blue-50/70 px-1 sm:px-2 py-1.5 sm:py-2 text-center dark:border-white dark:bg-zinc-800/80 shadow-[1px_1px_0px_#18181b] dark:shadow-[1px_1px_0px_#ffffff] min-w-0 overflow-hidden"
                                 >
-                                    <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Year {item.label}</p>
-                                    <p className="mt-0.5 text-sm font-black tabular-nums text-zinc-900 dark:text-white">{item.value}</p>
+                                    <p className="truncate text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Year {item.label}</p>
+                                    <p className="mt-0.5 truncate text-xs sm:text-sm font-black tabular-nums text-zinc-900 dark:text-white">{item.value}</p>
                                 </div>
                             ))}
                         </div>
@@ -362,22 +362,36 @@ export default function Leaderboard({ onClose }) {
                         </div>
                     ) : (
                         <>
-                            <div className="space-y-3 sm:hidden">
+                            <div className="w-full min-w-0 space-y-3 sm:hidden">
                                 {students.map((s, i) => (
-                                    <article key={`${s.roll_no}-${i}`} className="rounded-xl border border-zinc-900 bg-white p-4 shadow-[2px_2px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[2px_2px_0px_#ffffff]">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="flex min-w-0 items-start gap-3">
-                                                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-900 text-sm font-black shadow-[1px_1px_0px_#18181b] ${getRankClass(i)}`}>
+                                    <article
+                                        key={`${s.roll_no}-${i}`}
+                                        className="w-full min-w-0 overflow-hidden rounded-xl border border-zinc-900 bg-white p-3.5 shadow-[2px_2px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[2px_2px_0px_#ffffff]"
+                                    >
+                                        <div className="flex items-center justify-between gap-2.5">
+                                            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                                                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-900 text-xs font-black shadow-[1px_1px_0px_#18181b] ${getRankClass(i)}`}>
                                                     {i + 1}
                                                 </div>
-                                                <div className="min-w-0">
-                                                    <p className="truncate text-sm font-black text-zinc-900 dark:text-white">{s.student_name}</p>
-                                                    <p className="mt-1 font-mono text-[11px] font-bold tracking-wide text-zinc-500 dark:text-zinc-400">{s.roll_no}</p>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="truncate text-sm font-black text-zinc-900 dark:text-white">
+                                                        {s.student_name}
+                                                    </p>
+                                                    <p className="mt-0.5 font-mono text-[11px] font-bold tracking-wide text-zinc-500 dark:text-zinc-400 truncate">
+                                                        {s.roll_no}
+                                                    </p>
                                                 </div>
                                             </div>
-                                            <p className="text-sm font-black tabular-nums text-blue-600 dark:text-blue-400">{s.balance_points}</p>
+                                            <div className="shrink-0 text-right">
+                                                <span className="inline-flex items-center gap-1 rounded-lg border border-zinc-900 bg-blue-50 px-2.5 py-1 text-xs font-black tabular-nums text-blue-700 shadow-[1px_1px_0px_#18181b] dark:border-white dark:bg-blue-950/60 dark:text-blue-300 dark:shadow-[1px_1px_0px_#ffffff]">
+                                                    {s.balance_points}
+                                                    <span className="text-[10px] font-bold text-blue-600/70 dark:text-blue-400/70">pts</span>
+                                                </span>
+                                            </div>
                                         </div>
-                                        <p className="mt-3 text-xs font-semibold text-zinc-600 dark:text-zinc-400">{s.department}</p>
+                                        <p className="mt-2.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400 break-words leading-relaxed">
+                                            {s.department}
+                                        </p>
                                     </article>
                                 ))}
                             </div>
