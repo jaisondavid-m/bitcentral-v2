@@ -108,10 +108,11 @@ function PrivacyPolicy() {
             <Link className="text-blue-600 hover:underline dark:text-blue-400" to="/faq">FAQ</Link>
             <Link className="text-blue-600 hover:underline dark:text-blue-400" to="/contact">Contact</Link>
           </nav>
-            <PageBottomAd />
-          </PageWithDesktopAd>
         </div>
-      </div>
+
+        <PageBottomAd />
+      </PageWithDesktopAd>
+    </div>
 
       <PublicFooter />
     </main>
