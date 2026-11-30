@@ -1,11 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
-/**
- * Native in-grid ad card strictly bounded to standard card dimensions.
- * Uses `data-ad-format="rectangle"` and `data-full-width-responsive="false"`
- * to prevent Google from serving oversized 600px skyscrapers.
- */
 export function HomeAdCard({ slotId = "1109848676" }) {
   const pushedRef = useRef(false);
 
