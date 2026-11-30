@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { getFacultyDirectory, getApiBaseUrl } from "@/api/axios.js";
 import { getStoredToken } from "@/config/auth.js";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import {
   AlertCircle,
   Building2,
@@ -585,6 +586,8 @@ export default function FacultyDirectory() {
           )}
         </>
       )}
+
+      <PageBottomAd />
 
         {/* Big Confirmation Call Modal */}
         {activeCallModal && (

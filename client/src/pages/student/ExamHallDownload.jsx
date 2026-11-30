@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "@/api/axios.js";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -550,6 +551,8 @@ export default function ExamHallDownload() {
                 </p>
               </div>
             </div>
+
+            <PageBottomAd />
           </div>
         </div>
       </div>

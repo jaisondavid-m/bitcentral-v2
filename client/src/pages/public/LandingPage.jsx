@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen, Building2, CalendarDays, CheckCircle2, Compass, GraduationCap, Lock, LogIn, ShieldCheck, Utensils } from "lucide-react";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import FAQSection from "@/components/features/FAQSection.jsx";
 import FullScreenLoader from "@/components/common/FullScreenLoader.jsx";
 import { benefitList, contactMethods, developerProfile, featureList, impactStats } from "@/content/publicContent.js";
@@ -272,6 +273,8 @@ export default function LandingPage() {
       </section>
 
       <FAQSection compact />
+
+      <PageBottomAd />
 
       <PublicFooter />
     </main>

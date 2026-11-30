@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, HelpCircle, Info, Layers, List, ShieldCheck } from "lucide-react";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import GuideVisual from "@/components/features/GuideVisual.jsx";
 import { GUIDES_DATA } from "@/content/guidesData.js";
 
@@ -323,6 +324,8 @@ export default function GuideDetail() {
           </div>
         </section>
       </section>
+
+      <PageBottomAd />
 
       <PublicFooter />
     </main>

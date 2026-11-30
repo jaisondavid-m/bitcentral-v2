@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import { Calendar, Clock, ChevronRight, AlertCircle, RotateCcw } from "lucide-react";
 import api from "@/api/axios.js";
 import { haptics } from "@/utils/haptics.js";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 const leaveQueryClient = new QueryClient({
   defaultOptions: {
@@ -293,6 +294,8 @@ function LeaveDetailsContent() {
             </div>
           </div>
         )}
+
+        <PageBottomAd />
       </div>
     </div>
   );

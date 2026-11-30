@@ -5,6 +5,7 @@ import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
 import Navbar from "@/components/layout/NavBar.jsx";
 import Footer from "@/components/layout/Footer.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { isAllowedEmail } from "@/services/authRules.js";
 
@@ -91,6 +92,8 @@ export default function About() {
           </div>
         </section>
       </main>
+
+      <PageBottomAd />
 
       {isAuthenticated ? <Footer /> : <PublicFooter />}
     </div>

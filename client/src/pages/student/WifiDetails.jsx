@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Wifi, Copy, Check, Lock, ShieldAlert, KeyRound, Server, ChevronRight, HelpCircle, ExternalLink } from "lucide-react";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 const wifiNetworks = [
   {
@@ -263,6 +264,8 @@ export default function WifiDetails() {
           </div>
         </div>
       </section>
+
+      <PageBottomAd />
 
       <PublicFooter />
     </main>

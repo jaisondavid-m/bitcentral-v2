@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 const sections = [
   {
@@ -98,6 +99,9 @@ function Terms() {
           </nav>
         </div>
       </div>
+
+      <PageBottomAd />
+
       <PublicFooter />
     </main>
   );

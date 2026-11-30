@@ -1,6 +1,7 @@
 import React from 'react';
 import { Download, Smartphone } from 'lucide-react';
 import { FaGoogle, FaApple } from 'react-icons/fa';
+import PageBottomAd from '@/components/common/PageBottomAd.jsx';
 
 export default function PCDP() {
   const setupLink = 'psapp://onboard?org=bitsathy&url=https%3A%2F%2Fps.bitsathy.ac.in%2Fapi%2Fps_app_v2';
@@ -102,6 +103,8 @@ export default function PCDP() {
             </a>
           </section>
         </section>
+
+        <PageBottomAd />
       </main>
     </div>
   );

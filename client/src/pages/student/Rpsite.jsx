@@ -6,6 +6,7 @@ import api from "@/api/axios.js";
 import SearchBar from "@/components/common/SearchBar.jsx";
 import RpCard from "@/components/cards/RpCard.jsx";
 import Leaderboard from "@/components/features/Leaderboard.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { haptics } from "@/utils/haptics.js";
 
@@ -350,6 +351,8 @@ function RpsiteContent() {
           </div>
         </div>
       )}
+
+      <PageBottomAd />
     </div>
   );
 }

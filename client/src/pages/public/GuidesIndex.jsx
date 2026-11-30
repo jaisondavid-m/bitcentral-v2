@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Calendar, Clock, Compass, FileText, Filter, GraduationCap, HelpCircle, Layers, Search, ShieldCheck } from "lucide-react";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import { GUIDE_CATEGORIES, GUIDES_DATA } from "@/content/guidesData.js";
 
 export default function GuidesIndex() {
@@ -161,6 +162,8 @@ export default function GuidesIndex() {
           </div>
         </div>
       </section>
+
+      <PageBottomAd />
 
       <PublicFooter />
     </main>

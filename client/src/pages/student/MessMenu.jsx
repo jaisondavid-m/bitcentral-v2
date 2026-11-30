@@ -3,6 +3,7 @@ import api from "@/api/axios.js";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { MealCard } from "@/components/cards/MealCard.jsx";
 import MealCardSkeleton from "@/components/cards/MealCardSkeleton.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 const MEAL_ORDER = ["breakfast", "lunch", "dinner"];
 
@@ -247,6 +248,8 @@ const MessMenu = () => {
             />
           )}
         </div>
+
+        <PageBottomAd />
       </div>
     </div>
   );

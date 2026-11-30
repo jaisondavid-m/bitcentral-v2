@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, Building2, CheckCircle2, GraduationCap, Info, Mail, ShieldAlert } from "lucide-react";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import { developerProfile } from "@/content/publicContent.js";
 
 export default function Disclaimer() {
@@ -93,6 +94,8 @@ export default function Disclaimer() {
           </div>
         </div>
       </section>
+
+      <PageBottomAd />
 
       <PublicFooter />
     </main>

@@ -2,6 +2,7 @@ import React from "react";
 import { Github, Linkedin, Mail, Phone, UserRound } from "lucide-react";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import { developerProfile } from "@/content/publicContent.js";
 
 const developerLinks = [
@@ -65,6 +66,9 @@ export default function Developer() {
           </div>
         </div>
       </section>
+
+      <PageBottomAd />
+
       <PublicFooter />
     </main>
   );

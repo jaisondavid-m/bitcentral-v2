@@ -4,6 +4,7 @@ import api from "@/api/axios.js";
 import { Card } from "@/components/cards/HomeCard.jsx";
 import { HomeCardSkeleton } from "@/components/cards/HomeCardSkeleton.jsx";
 import HomeAdCard from "@/components/cards/HomeAdCard.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import SearchBar from "@/components/common/SearchBar.jsx";
 import Fuse from "fuse.js";
 import { useAuth } from "@/context/StudentContext.jsx";
@@ -151,6 +152,8 @@ function HomeContent() {
             </div>
           </div>
         )}
+
+        {!isLoading && filteredCards.length > 0 && <PageBottomAd />}
       </div>
     </main>
   );

@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import FAQSection from "@/components/features/FAQSection.jsx";
 
 export default function FAQ() {
@@ -25,6 +26,9 @@ export default function FAQ() {
           Ask a question
         </Link>
       </section>
+
+      <PageBottomAd />
+
       <PublicFooter />
     </main>
   );
