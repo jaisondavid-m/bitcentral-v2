@@ -28,6 +28,7 @@ import { useAuth } from "@/context/StudentContext.jsx";
 import { getSponsorsLeaderboard, getMeProfile, checkUserContribution, createSponsorOrder, captureSponsorPayment } from "@/api/axios.js";
 import { processLeaderboardData, isCurrentUserSponsor } from "@/utils/sponsorUtils.js";
 import SearchableDepartmentSelect from "@/components/common/SearchableDepartmentSelect.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 const loadRazorpayScript = () => {
   return new Promise((resolve) => {
@@ -852,6 +853,8 @@ export default function SupportDev() {
           </motion.div>
 
         </div>
+
+        <PageBottomAd />
       </main>
 
       {/* Donation Modal Popup */}

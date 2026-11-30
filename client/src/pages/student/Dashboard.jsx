@@ -13,6 +13,7 @@ import profileAvatar from "@/assets/profile.jpg";
 import { logout } from "@/config/auth.js";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { haptics } from "@/utils/haptics.js";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 function formatAuthDate(dateValue) {
   if (!dateValue) return "-";
@@ -170,6 +171,8 @@ function Dashboard() {
             )}
           </button>
         </div>
+
+        <PageBottomAd />
       </div>
     </main>
   );

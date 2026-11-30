@@ -21,6 +21,7 @@ import {
   Info
 } from "lucide-react";
 import api from "@/api/axios.js";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 
 // Helper to format date string "DD-MM-YYYY" into a readable display
 function formatDisplayDate(dateStr) {
@@ -469,6 +470,8 @@ const ExamHallMembers = () => {
               )}
             </>
           )}
+
+          <PageBottomAd />
         </div>
       </div>
     </div>

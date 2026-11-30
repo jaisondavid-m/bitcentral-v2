@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, Mail, Send } from "lucide-react";
 import PublicNav from "@/components/layout/PublicNav.jsx";
 import PublicFooter from "@/components/layout/PublicFooter.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import { contactMethods } from "@/content/publicContent.js";
 
 export default function Contact() {
@@ -185,6 +186,9 @@ export default function Contact() {
           </Link>
         </div>
       </section>
+
+      <PageBottomAd />
+
       <PublicFooter />
     </main>
   );
