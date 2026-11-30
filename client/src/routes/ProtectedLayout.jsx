@@ -18,9 +18,9 @@ function ProtectedLayout() {
           <div className="w-full min-w-0 flex-1">
             <Outlet />
           </div>
-          {/* Desktop Right Rail: Only displayed on wide desktop screens (2xl: >= 1536px) so laptops & mobiles maintain 100% spacious layout */}
-          <div className="hidden 2xl:block w-[300px] shrink-0 pl-4 pt-6 pb-12">
-            <DesktopSideAd className="block" sticky width="280px" minHeight="600px" />
+          {/* Desktop Right Rail: Fits within the single screen viewport without scrolling and clears the floating button */}
+          <div className="hidden 2xl:block w-[280px] shrink-0 pl-3 pt-3">
+            <DesktopSideAd className="block" sticky width="268px" height="calc(100vh - 7.5rem)" />
           </div>
         </div>
       </div>

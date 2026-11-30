@@ -16,8 +16,8 @@ export default function DesktopSideAd({
   format = "auto",
   sticky = true,
   className = "",
-  minHeight = "600px",
-  width = "300px",
+  height = "calc(100vh - 7.5rem)",
+  width = "280px",
 }) {
   const insRef = useRef(null);
   const pushedRef = useRef(false);
@@ -80,22 +80,30 @@ export default function DesktopSideAd({
   return (
     <aside
       aria-label="Sponsored Content"
-      className={`shrink-0 ${sticky ? "sticky top-24" : ""} ${className || "hidden lg:block"}`}
-      style={{ width: width === "100%" ? "100%" : width }}
+      className={`shrink-0 ${sticky ? "sticky top-20" : ""} ${className || "hidden lg:block"}`}
+      style={{
+        width: width === "100%" ? "100%" : width,
+        maxHeight: height,
+        height: height,
+      }}
     >
-      <div className="overflow-hidden rounded-2xl border border-zinc-900 bg-white p-3 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff] text-center">
-        <span className="mb-2 block text-[10px] font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-900 bg-white p-3 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff] text-center">
+        <span className="mb-1.5 shrink-0 block text-[10px] font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
           Advertisement
         </span>
 
-        <div
-          className="flex w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-zinc-300/70 bg-zinc-50/60 p-1 dark:border-zinc-800 dark:bg-zinc-900/40"
-          style={{ minHeight }}
-        >
+        <div className="flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-zinc-300/70 bg-zinc-50/60 p-1 dark:border-zinc-800 dark:bg-zinc-900/40">
           <ins
             ref={insRef}
             className="adsbygoogle"
-            style={{ display: "block", width: "100%", height: "100%", textAlign: "center" }}
+            style={{
+              display: "block",
+              width: "100%",
+              height: "100%",
+              maxHeight: "100%",
+              textAlign: "center",
+              overflow: "hidden",
+            }}
             data-ad-client="ca-pub-3448484444007213"
             data-ad-slot={slotId}
             data-ad-format={format}

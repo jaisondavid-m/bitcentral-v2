@@ -291,7 +291,7 @@ export default function GuideDetail() {
             {/* Desktop Sidebar Ad */}
             <DesktopSideAd
               width="100%"
-              minHeight="250px"
+              height="320px"
               sticky={false}
               className="!block"
             />
