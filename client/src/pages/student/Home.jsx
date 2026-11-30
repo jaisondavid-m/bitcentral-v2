@@ -153,7 +153,7 @@ function HomeContent() {
           </div>
         )}
 
-        {!isLoading && filteredCards.length > 0 && <PageBottomAd />}
+        {!isPending && filteredCards.length > 0 && <PageBottomAd />}
       </div>
     </main>
   );
