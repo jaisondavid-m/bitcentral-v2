@@ -16,7 +16,7 @@ export default function DesktopSideAd({
   format = "auto",
   sticky = true,
   className = "",
-  height = "min(calc(100vh - 9.5rem), 560px)",
+  height = "min(calc(100vh - 11rem), 520px)",
   width = "240px",
 }) {
   const insRef = useRef(null);

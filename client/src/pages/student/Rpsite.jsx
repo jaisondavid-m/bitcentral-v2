@@ -174,7 +174,7 @@ function RpsiteContent() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#f8fafc] text-zinc-900 dark:bg-[#090d16] dark:text-zinc-50 transition-colors">
-      <div className="mx-auto max-w-[1720px] px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-[1720px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <PageWithDesktopAd>
           <header className="mb-6 rounded-2xl border border-zinc-900 bg-white p-4 shadow-[4px_4px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[4px_4px_0px_#ffffff] sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
