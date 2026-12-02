@@ -60,23 +60,30 @@ function RpCardSkeleton() {
   );
 }
 
-function RpsiteContent() {
-  const { student, profile } = useAuth();
-  const defaultInitial =
+function getDefaultRollNo(profile, student) {
+  return (
     profile?.register_no ||
     profile?.registerNo ||
     student?.register_no ||
     student?.registerNo ||
     profile?.roll_no ||
     profile?.rollNo ||
-    "7376251CS221";
+    student?.roll_no ||
+    student?.rollNo ||
+    ""
+  );
+}
+
+function RpsiteContent() {
+  const { student, profile } = useAuth();
+  const defaultInitial = getDefaultRollNo(profile, student);
 
   const [search, setSearch] = useState(defaultInitial);
   const [debouncedQuery, setDebouncedQuery] = useState(defaultInitial.trim());
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showAverages, setShowAverages] = useState(false);
   const resultCache = useRef(new Map());
-  const hasAppliedDefaultSearch = useRef(false);
+  const hasAppliedDefaultSearch = useRef(Boolean(defaultInitial.trim()));
 
   const updateQuery = useRef(
     debounce((value) => setDebouncedQuery(value), 300)
@@ -91,22 +98,13 @@ function RpsiteContent() {
   useEffect(() => {
     if (hasAppliedDefaultSearch.current) return;
 
-    const defaultRollNo =
-      profile?.register_no ||
-      profile?.registerNo ||
-      student?.register_no ||
-      student?.registerNo ||
-      profile?.roll_no ||
-      profile?.rollNo ||
-      student?.roll_no ||
-      student?.rollNo ||
-      "7376251CS221";
-    if (!defaultRollNo) return;
-
-    if (search.trim() && search.trim() !== "7376251CS221") {
+    if (search.trim()) {
       hasAppliedDefaultSearch.current = true;
       return;
     }
+
+    const defaultRollNo = getDefaultRollNo(profile, student);
+    if (!defaultRollNo) return;
 
     hasAppliedDefaultSearch.current = true;
     setSearch(defaultRollNo);
