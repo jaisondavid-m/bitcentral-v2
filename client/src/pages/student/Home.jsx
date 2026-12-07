@@ -113,9 +113,10 @@ function HomeContent() {
               className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6"
               aria-label="Available resources"
             >
-              {filteredCards.map((card, index) => (
-                <React.Fragment key={card.id || index}>
+              {filteredCards.flatMap((card, index) => {
+                const cardElement = (
                   <Card
+                    key={`resource-${card.id || index}`}
                     id={card.id}
                     name={card.name}
                     description={card.description}
@@ -125,11 +126,12 @@ function HomeContent() {
                     btntext={card.btntext}
                     showImageOnMobile={index === 12}
                   />
-                  {index === 11 && (
-                    <HomeAdCard key="home-grid-ad-13th" />
-                  )}
-                </React.Fragment>
-              ))}
+                );
+
+                return index === 11
+                  ? [cardElement, <HomeAdCard key="home-grid-ad-13th" />]
+                  : [cardElement];
+              })}
             </section>
           ) : (
             <div className="py-12 text-center">

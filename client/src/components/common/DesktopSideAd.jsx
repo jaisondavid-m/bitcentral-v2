@@ -18,6 +18,7 @@ export default function DesktopSideAd({
   className = "",
   height = "min(calc(100vh - 11rem), 520px)",
   width = "240px",
+  isEligible = true,
 }) {
   const insRef = useRef(null);
   const pushedRef = useRef(false);
@@ -51,27 +52,32 @@ export default function DesktopSideAd({
       attributeFilter: ["data-ad-status"],
     });
 
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const insEl = insRef.current;
+    if (!insEl || !isEligible) return;
+
     const timer = setTimeout(() => {
       if (pushedRef.current) return;
 
       try {
-        if (typeof window !== "undefined") {
-          const isDone = insEl.getAttribute("data-adsbygoogle-status");
-          if (!isDone) {
-            (window.adsbygoogle = window.adsbygoogle || []).push({});
-            pushedRef.current = true;
-          }
-        }
+        if (
+          !insEl.isConnected ||
+          insEl.getClientRects().length === 0 ||
+          insEl.getAttribute("data-adsbygoogle-status")
+        ) return;
+
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        pushedRef.current = true;
       } catch (err) {
         console.debug("AdSense DesktopSideAd push error:", err?.message);
       }
     }, 60);
 
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, []);
+    return () => clearTimeout(timer);
+  }, [isEligible]);
 
   if (isUnfilled) {
     return null;

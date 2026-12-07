@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import DesktopSideAd from "./DesktopSideAd.jsx";
 
 /**
@@ -17,6 +17,18 @@ export default function PageWithDesktopAd({
   adWidth = "240px",
   adHeight = "min(calc(100vh - 11rem), 520px)",
 }) {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1280px)");
+    const updateViewport = () => setIsDesktop(mediaQuery.matches);
+
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
+
   return (
     <div className="flex flex-col xl:flex-row items-start gap-4 xl:gap-5 xl:-mr-6">
       <div className={`w-full min-w-0 flex-1 ${className}`}>
@@ -27,6 +39,7 @@ export default function PageWithDesktopAd({
         sticky={adSticky}
         width={adWidth}
         height={adHeight}
+        isEligible={isDesktop}
       />
     </div>
   );
