@@ -36,6 +36,7 @@ const ExamHallMembers = lazyWithRetry(() => import("@/pages/student/ExamHallMemb
 const SupportDev = lazyWithRetry(() => import("@/pages/student/SupportDev.jsx"));
 const WifiDetails = lazyWithRetry(() => import("@/pages/student/WifiDetails.jsx"));
 const FacultyDirectory = lazyWithRetry(() => import("@/pages/student/FacultyDirectory.jsx"));
+const FAQQuestions = lazyWithRetry(() => import("@/pages/student/FAQQuestions.jsx"));
 
 const AuthScope = lazyWithRetry(() => import("../routes/AuthScope.jsx"));
 const ProtectedRoute = lazyWithRetry(() => import("../routes/ProtectedRoute.jsx"));
@@ -53,6 +54,7 @@ function App() {
 
   const protectedRoutePrefixes = [
     "/home",
+    "/faq-questions",
     "/dashboard",
     "/admin",
     "/profile",
@@ -184,6 +186,7 @@ function App() {
               }
             >
               <Route path="/home" element={<Home />} />
+              <Route path="/faq-questions" element={<FAQQuestions />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route
                 path="/admin"

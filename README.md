@@ -77,6 +77,7 @@ Powered by a modern **React 19** frontend and a robust **Go (Gin Framework)** ba
 - **Comprehensive Admin Dashboard (`/admin`)**: Real-time overview of active student sessions, system analytics, and quick admin actions.
 - **User Governance (`/admin/users`)**: Manage user roles, grant admin privileges, and inspect active presence (`PING_ON`).
 - **Question Bank Management (`/admin/qb`)**: Upload, categorize, edit, or remove exam papers and answer key PDFs.
+- **FAQ Questions (`/faq-questions`)**: Students submit questions under administrator-created topic and level cards; admins review, edit, approve, reject, and remove submissions.
 - **Card & Resource Controls (`/admin/cards`)**: Manage featured cards, announcements, and resource links shown on the user dashboard.
 - **Super Admin Operations (`/admin/super`)**: High-level system configuration and permission overrides.
 

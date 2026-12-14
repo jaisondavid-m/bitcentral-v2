@@ -74,6 +74,13 @@ export const ROUTE_SEO = {
     noIndex: true,
   },
 
+  "/faq-questions": {
+    title: "FAQ Questions - BIT Central",
+    description: "Browse approved BIT Central questions and submit a question for administrator review.",
+    keywords: ["BIT Central questions", "student questions", "FAQ"],
+    noIndex: true,
+  },
+
   "/profile": {
     title: "My Profile",
     description: "Protected BIT Central profile page for student account information.",

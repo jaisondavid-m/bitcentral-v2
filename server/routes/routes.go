@@ -33,6 +33,7 @@ func SetupRouter(
 	mailHandler *common.MailHandler,
 	internalMarksHandler *student.InternalMarksHandler,
 	notificationHandler *common.NotificationHandler,
+	faqQuestionsHandler *common.FAQQuestionsHandler,
 ) *gin.Engine {
 
 	r := gin.Default()
@@ -186,6 +187,11 @@ func SetupRouter(
 		api.POST("/feedback/messages", feedbackHandler.SendMessage)
 		api.GET("/feedback/messages", feedbackHandler.GetUserMessages)
 
+		// FAQ questions are visible only after administrator approval
+		api.GET("/faq-questions/cards", faqQuestionsHandler.GetPublishedCards)
+		api.GET("/faq-questions/my-submissions", faqQuestionsHandler.GetMySubmissions)
+		api.POST("/faq-questions/levels/:level_id/questions", faqQuestionsHandler.SubmitQuestion)
+
 		// Notifications User Actions API
 		api.POST("/notifications/:id/read", notificationHandler.MarkNotificationAsRead)
 		api.POST("/notifications/read-all", notificationHandler.MarkAllNotificationsAsRead)
@@ -253,6 +259,17 @@ func SetupRouter(
 		admin.PUT("/mess/closures/:id", messHandler.UpdateClosureAdmin)
 		admin.DELETE("/mess/closures/:id", messHandler.DeleteClosureAdmin)
 		admin.POST("/upload", uploadHandler.Upload)
+
+		// FAQ question cards, levels, and moderation
+		admin.GET("/faq-questions/questions", faqQuestionsHandler.AdminListQuestions)
+		admin.POST("/faq-questions/cards", faqQuestionsHandler.AdminCreateCard)
+		admin.PUT("/faq-questions/cards/:card_id", faqQuestionsHandler.AdminUpdateCard)
+		admin.DELETE("/faq-questions/cards/:card_id", faqQuestionsHandler.AdminDeleteCard)
+		admin.POST("/faq-questions/cards/:card_id/levels", faqQuestionsHandler.AdminCreateLevel)
+		admin.PUT("/faq-questions/levels/:level_id", faqQuestionsHandler.AdminUpdateLevel)
+		admin.DELETE("/faq-questions/levels/:level_id", faqQuestionsHandler.AdminDeleteLevel)
+		admin.PUT("/faq-questions/questions/:question_id/review", faqQuestionsHandler.AdminReviewQuestion)
+		admin.DELETE("/faq-questions/questions/:question_id", faqQuestionsHandler.AdminDeleteQuestion)
 
 		// Cards admin CRUD
 		admin.GET("/cards", student.GetCards)

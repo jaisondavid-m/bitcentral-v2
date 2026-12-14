@@ -30,6 +30,7 @@ function Navbar() {
 
   const navItems = [
     { to: "/home", label: "Home" },
+    { to: "/faq-questions", label: "FAQ Questions" },
     ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
     { to: "/profile", label: "My Profile" },
     { to: "/about", label: "About" }

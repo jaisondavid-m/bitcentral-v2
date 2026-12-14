@@ -307,6 +307,9 @@ func InitMySQL() {
 	} else {
 		log.Println("ℹ️ Academic & Content DB schema already initialized. Skipping DDL migrations.")
 	}
+	if err := createFAQQuestionTables(DBAcademic); err != nil {
+		log.Fatalf("❌ Failed to create FAQ question tables: %v", err)
+	}
 
 	// C. Logs & High-Write Schema Migrations (DBLogs)
 	var checkAudit int
@@ -698,6 +701,57 @@ func createCardsTable(db *sql.DB) {
 	}
 
 	log.Println("✅ cards table ready")
+}
+
+func createFAQQuestionTables(db *sql.DB) error {
+	statements := []string{
+		`CREATE TABLE IF NOT EXISTS faq_question_cards (
+			id BIGINT AUTO_INCREMENT PRIMARY KEY,
+			title VARCHAR(120) NOT NULL,
+			sort_order INT NOT NULL DEFAULT 0,
+			created_by VARCHAR(128) NOT NULL,
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS faq_question_levels (
+			id BIGINT AUTO_INCREMENT PRIMARY KEY,
+			card_id BIGINT NOT NULL,
+			title VARCHAR(120) NOT NULL,
+			sort_order INT NOT NULL DEFAULT 0,
+			created_by VARCHAR(128) NOT NULL,
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			INDEX idx_faq_levels_card_order (card_id, sort_order, id),
+			CONSTRAINT fk_faq_levels_card FOREIGN KEY (card_id)
+				REFERENCES faq_question_cards (id) ON DELETE CASCADE
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS faq_questions (
+			id BIGINT AUTO_INCREMENT PRIMARY KEY,
+			level_id BIGINT NOT NULL,
+			author_uid VARCHAR(128) NOT NULL,
+			author_email VARCHAR(255) NOT NULL DEFAULT '',
+			question_text TEXT NOT NULL,
+			status ENUM('pending', 'published', 'rejected') NOT NULL DEFAULT 'pending',
+			reviewer_uid VARCHAR(128) NULL,
+			reviewed_at DATETIME NULL,
+			deleted_at DATETIME NULL,
+			deleted_by VARCHAR(128) NULL,
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			INDEX idx_faq_questions_level_status (level_id, status, deleted_at, created_at),
+			INDEX idx_faq_questions_author (author_uid, deleted_at, created_at),
+			INDEX idx_faq_questions_review (status, deleted_at, created_at),
+			CONSTRAINT fk_faq_questions_level FOREIGN KEY (level_id)
+				REFERENCES faq_question_levels (id) ON DELETE CASCADE
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, statement := range statements {
+		if _, err := db.Exec(statement); err != nil {
+			return err
+		}
+	}
+	log.Println("✅ FAQ question tables ready")
+	return nil
 }
 
 func createMessMenuTables(db *sql.DB) {

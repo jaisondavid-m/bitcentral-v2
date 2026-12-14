@@ -53,6 +53,7 @@ func main() {
 	mailHandler.StartQueueWorker()
 	internalMarksHandler := student.NewInternalMarksHandler(sheetHandler)
 	notificationHandler := common.NewNotificationHandler()
+	faqQuestionsHandler := common.NewFAQQuestionsHandler()
 
 	r := routes.SetupRouter(
 		sheetHandler,
@@ -71,6 +72,7 @@ func main() {
 		mailHandler,
 		internalMarksHandler,
 		notificationHandler,
+		faqQuestionsHandler,
 	)
 
 	port := os.Getenv("PORT")
