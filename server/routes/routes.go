@@ -268,6 +268,7 @@ func SetupRouter(
 		admin.POST("/faq-questions/cards/:card_id/levels", faqQuestionsHandler.AdminCreateLevel)
 		admin.PUT("/faq-questions/levels/:level_id", faqQuestionsHandler.AdminUpdateLevel)
 		admin.DELETE("/faq-questions/levels/:level_id", faqQuestionsHandler.AdminDeleteLevel)
+		admin.POST("/faq-questions/levels/:level_id/questions/bulk", faqQuestionsHandler.AdminBulkUploadQuestions)
 		admin.PUT("/faq-questions/questions/:question_id/review", faqQuestionsHandler.AdminReviewQuestion)
 		admin.DELETE("/faq-questions/questions/:question_id", faqQuestionsHandler.AdminDeleteQuestion)
 

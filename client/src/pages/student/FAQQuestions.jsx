@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, CircleHelp, Layers3, LoaderCircle, Plus, Send, ShieldCheck, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, CircleHelp, Layers3, LoaderCircle, Plus, Send, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { normalizeApiError } from "@/api/axios.js";
 import {
+  bulkUploadFAQQuestions,
   createFAQQuestionCard,
   createFAQQuestionLevel,
   deleteFAQQuestion,
@@ -50,11 +51,13 @@ export default function FAQQuestions() {
   const [questionDraft, setQuestionDraft] = useState("");
   const [newCardTitle, setNewCardTitle] = useState("");
   const [newLevelTitle, setNewLevelTitle] = useState("");
+  const [bulkUploadFile, setBulkUploadFile] = useState(null);
   const [moderationFilter, setModerationFilter] = useState("pending");
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const bulkUploadInputRef = useRef(null);
 
   const loadPage = useCallback(async () => {
     setError("");
@@ -97,7 +100,7 @@ export default function FAQQuestions() {
       const result = await action();
       await loadPage();
       if (afterSuccess) afterSuccess(result);
-      setNotice(successMessage);
+      setNotice(typeof successMessage === "function" ? successMessage(result) : successMessage);
     } catch (requestError) {
       setError(normalizeApiError(requestError, "The change could not be completed."));
     } finally {
@@ -108,7 +111,10 @@ export default function FAQQuestions() {
   const handleCreateCard = async (event) => {
     event.preventDefault();
     const title = newCardTitle.trim();
-    if (!title) return;
+    if (!title) {
+      setError("Enter a title for the card.");
+      return;
+    }
     await mutate(
       () => createFAQQuestionCard(title),
       "Card created.",
@@ -177,6 +183,32 @@ export default function FAQQuestions() {
     );
   };
 
+  const handleBulkUpload = async (event) => {
+    event.preventDefault();
+    if (!selectedLevel) return;
+    if (!bulkUploadFile) {
+      setError("Choose a CSV or JSON file to upload.");
+      return;
+    }
+    if (bulkUploadFile.size > 5 * 1024 * 1024) {
+      setError("The upload must be 5 MB or smaller.");
+      return;
+    }
+    if (!/\.(csv|json)$/i.test(bulkUploadFile.name)) {
+      setError("Choose a .csv or .json file.");
+      return;
+    }
+
+    await mutate(
+      () => bulkUploadFAQQuestions(selectedLevel.id, bulkUploadFile),
+      (result) => `Uploaded and published ${result.inserted_count} questions.`,
+      () => {
+        setBulkUploadFile(null);
+        if (bulkUploadInputRef.current) bulkUploadInputRef.current.value = "";
+      }
+    );
+  };
+
   const handleReview = async (question, action) => {
     const questionText = reviewDrafts[question.id] ?? question.question_text;
     await mutate(
@@ -238,12 +270,13 @@ export default function FAQQuestions() {
                   <input
                     value={newCardTitle}
                     onChange={(event) => setNewCardTitle(event.target.value)}
+                    required
                     maxLength={120}
                     placeholder="e.g. Academic Resources"
                     className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm font-medium outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900"
                   />
                 </label>
-                <button className={buttonClass} type="submit" disabled={working || !newCardTitle.trim()}>
+                <button className={buttonClass} type="submit" disabled={working}>
                   <Plus className="h-4 w-4" /> Create card
                 </button>
               </form>
@@ -272,6 +305,30 @@ export default function FAQQuestions() {
                     </div>
                   )}
                 </div>
+
+                {isAdmin && (
+                  <form onSubmit={handleBulkUpload} className={`${panelClass} mb-5`}>
+                    <div className="flex flex-wrap items-end gap-3">
+                      <label htmlFor="faq-bulk-upload" className="min-w-[220px] flex-1 text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                        Bulk upload questions
+                        <input
+                          ref={bulkUploadInputRef}
+                          id="faq-bulk-upload"
+                          type="file"
+                          accept=".csv,.json"
+                          onChange={(event) => setBulkUploadFile(event.target.files?.[0] || null)}
+                          className="mt-1.5 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium dark:border-zinc-700 dark:bg-zinc-900"
+                        />
+                      </label>
+                      <button className={buttonClass} type="submit" disabled={working || !bulkUploadFile}>
+                        <Upload className="h-4 w-4" /> Upload file
+                      </button>
+                    </div>
+                    <p className="mt-2 text-xs text-zinc-500">
+                      CSV needs a <code>question_text</code> header. JSON may be an array of strings or objects with <code>question_text</code>. Admin uploads publish immediately; maximum 500 questions and 5 MB per file.
+                    </p>
+                  </form>
+                )}
 
                 <div className="space-y-3">
                   {selectedLevel.questions.length ? selectedLevel.questions.map((question) => (

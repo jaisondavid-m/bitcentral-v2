@@ -2,9 +2,14 @@ package common
 
 import (
 	"database/sql"
+	"encoding/csv"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -16,7 +21,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const maxFAQTextLength = 5000
+const (
+	maxFAQTextLength          = 5000
+	maxFAQBulkUploadQuestions = 500
+	maxFAQBulkUploadBytes     = 5 << 20
+)
 
 type FAQQuestionsHandler struct {
 	DB *sql.DB
@@ -93,6 +102,112 @@ func faqQuestionText(value string) (string, error) {
 		return "", errors.New("question must be between 1 and 5000 characters")
 	}
 	return value, nil
+}
+
+func parseFAQQuestionUpload(reader io.Reader, extension string) ([]string, error) {
+	switch strings.ToLower(extension) {
+	case ".csv":
+		return parseFAQQuestionCSV(reader)
+	case ".json":
+		return parseFAQQuestionJSON(reader)
+	default:
+		return nil, errors.New("file must be a .csv or .json file")
+	}
+}
+
+func parseFAQQuestionCSV(reader io.Reader) ([]string, error) {
+	csvReader := csv.NewReader(reader)
+	csvReader.FieldsPerRecord = -1
+	csvReader.TrimLeadingSpace = true
+
+	header, err := csvReader.Read()
+	if err != nil {
+		return nil, errors.New("CSV must contain a question_text header")
+	}
+
+	questionColumn := -1
+	for index, value := range header {
+		name := strings.ToLower(strings.TrimSpace(strings.TrimPrefix(value, "\ufeff")))
+		if name == "question_text" {
+			if questionColumn >= 0 {
+				return nil, errors.New("CSV must contain only one question_text column")
+			}
+			questionColumn = index
+		}
+	}
+	if questionColumn < 0 {
+		return nil, errors.New("CSV must contain a question_text header")
+	}
+
+	questions := make([]string, 0)
+	rowNumber := 1
+	for {
+		row, err := csvReader.Read()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		rowNumber++
+		if err != nil {
+			return nil, fmt.Errorf("CSV row %d: %w", rowNumber, err)
+		}
+		if len(row) == 0 || (len(row) == 1 && strings.TrimSpace(row[0]) == "") {
+			continue
+		}
+		if questionColumn >= len(row) {
+			return nil, fmt.Errorf("CSV row %d is missing question_text", rowNumber)
+		}
+		question, err := faqQuestionText(row[questionColumn])
+		if err != nil {
+			return nil, fmt.Errorf("CSV row %d: %w", rowNumber, err)
+		}
+		questions = append(questions, question)
+		if len(questions) > maxFAQBulkUploadQuestions {
+			return nil, fmt.Errorf("CSV may contain at most %d questions", maxFAQBulkUploadQuestions)
+		}
+	}
+	if len(questions) == 0 {
+		return nil, errors.New("CSV must contain at least one question")
+	}
+	return questions, nil
+}
+
+func parseFAQQuestionJSON(reader io.Reader) ([]string, error) {
+	data, err := io.ReadAll(io.LimitReader(reader, maxFAQBulkUploadBytes+1))
+	if err != nil {
+		return nil, fmt.Errorf("failed to read JSON file: %w", err)
+	}
+	if len(data) > maxFAQBulkUploadBytes {
+		return nil, errors.New("file must be 5 MB or smaller")
+	}
+
+	var questions []string
+	if err := json.Unmarshal(data, &questions); err != nil {
+		var entries []struct {
+			QuestionText string `json:"question_text"`
+		}
+		if objectErr := json.Unmarshal(data, &entries); objectErr != nil {
+			return nil, errors.New(`JSON must be an array of strings or objects with a "question_text" field`)
+		}
+		questions = make([]string, 0, len(entries))
+		for _, entry := range entries {
+			questions = append(questions, entry.QuestionText)
+		}
+	}
+
+	if len(questions) == 0 {
+		return nil, errors.New("JSON must contain at least one question")
+	}
+	if len(questions) > maxFAQBulkUploadQuestions {
+		return nil, fmt.Errorf("JSON may contain at most %d questions", maxFAQBulkUploadQuestions)
+	}
+	for index, value := range questions {
+		question, err := faqQuestionText(value)
+		if err != nil {
+			return nil, fmt.Errorf("JSON question %d: %w", index+1, err)
+		}
+		questions[index] = question
+	}
+	return questions, nil
 }
 
 func (h *FAQQuestionsHandler) ready(c *gin.Context) bool {
@@ -368,6 +483,101 @@ func (h *FAQQuestionsHandler) AdminListQuestions(c *gin.Context) {
 		return
 	}
 	faqJSONSuccess(c, questions)
+}
+
+func (h *FAQQuestionsHandler) AdminBulkUploadQuestions(c *gin.Context) {
+	if !h.ready(c) {
+		return
+	}
+	levelID, ok := faqID(c, "level_id")
+	if !ok {
+		return
+	}
+	uid := utils.GetUserID(c)
+	if uid == "" {
+		faqJSONError(c, http.StatusUnauthorized, "Authentication required")
+		return
+	}
+
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxFAQBulkUploadBytes+(1<<20))
+	file, fileHeader, err := c.Request.FormFile("file")
+	if err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			faqJSONError(c, http.StatusRequestEntityTooLarge, "Upload must be 5 MB or smaller")
+			return
+		}
+		faqJSONError(c, http.StatusBadRequest, "A CSV or JSON file is required")
+		return
+	}
+	defer file.Close()
+	if c.Request.MultipartForm != nil {
+		defer c.Request.MultipartForm.RemoveAll()
+	}
+	if fileHeader.Size > maxFAQBulkUploadBytes {
+		faqJSONError(c, http.StatusRequestEntityTooLarge, "Upload must be 5 MB or smaller")
+		return
+	}
+
+	questions, err := parseFAQQuestionUpload(file, filepath.Ext(fileHeader.Filename))
+	if err != nil {
+		faqJSONError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	tx, err := h.DB.BeginTx(c.Request.Context(), nil)
+	if err != nil {
+		log.Printf("FAQ: failed to begin bulk question upload: %v", err)
+		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
+		return
+	}
+	defer tx.Rollback()
+
+	var exists int
+	if err := tx.QueryRowContext(c.Request.Context(), `SELECT 1 FROM faq_question_levels WHERE id = ?`, levelID).Scan(&exists); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			faqJSONError(c, http.StatusNotFound, "FAQ level was not found")
+		} else {
+			log.Printf("FAQ: failed to verify level %d for bulk upload: %v", levelID, err)
+			faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
+		}
+		return
+	}
+
+	stmt, err := tx.PrepareContext(c.Request.Context(), `
+		INSERT INTO faq_questions
+			(level_id, author_uid, author_email, question_text, status, reviewer_uid, reviewed_at)
+		VALUES (?, ?, ?, ?, 'published', ?, CURRENT_TIMESTAMP)`)
+	if err != nil {
+		log.Printf("FAQ: failed to prepare bulk question insert: %v", err)
+		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
+		return
+	}
+	defer stmt.Close()
+
+	for _, question := range questions {
+		if _, err := stmt.ExecContext(c.Request.Context(), levelID, uid, utils.GetUserEmail(c), question, uid); err != nil {
+			log.Printf("FAQ: failed to insert bulk question for level %d: %v", levelID, err)
+			faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
+			return
+		}
+	}
+	if err := stmt.Close(); err != nil {
+		log.Printf("FAQ: failed to close bulk question insert: %v", err)
+		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		log.Printf("FAQ: failed to commit bulk question upload: %v", err)
+		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
+		return
+	}
+
+	faqJSONSuccess(c, gin.H{
+		"level_id":       levelID,
+		"inserted_count": len(questions),
+		"status":         "published",
+	})
 }
 
 func (h *FAQQuestionsHandler) AdminCreateCard(c *gin.Context) {

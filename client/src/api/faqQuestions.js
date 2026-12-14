@@ -19,6 +19,17 @@ export async function submitFAQQuestion(levelId, questionText) {
   return dataFrom(response);
 }
 
+export async function bulkUploadFAQQuestions(levelId, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await api.post(
+    `/admin/faq-questions/levels/${levelId}/questions/bulk`,
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } }
+  );
+  return dataFrom(response);
+}
+
 export async function listAdminFAQQuestions(status = "") {
   const params = status ? `?status=${encodeURIComponent(status)}` : "";
   const response = await api.get(`/admin/faq-questions/questions${params}`);
