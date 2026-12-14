@@ -1,204 +1,80 @@
-/* ==========================================================================
-   BIT Central — Neo-Brutalist Public Design System (Electric Blue Edition)
-   Applied strictly to public surfaces via .public-ui (and public pages)
-   Preserves authenticated app interface untouched.
-   ========================================================================== */
-
-/* --- Root Neo-Brutalist Variables --- */
 .public-ui {
-  /* Core palette */
-  --nb-bg: #f0f7ff;              /* Crisp neo-brutalist pale ice blue canvas */
-  --nb-surface: #ffffff;         /* Pure crisp white surface */
-  --nb-surface-alt: #dbeafe;     /* Subtle light blue accent container */
-  --nb-black: #0a0a0a;           /* Deep ink black */
-  --nb-muted: #1e293b;           /* High-contrast readable body text */
-  --nb-faint: #64748b;           /* Secondary muted */
-
-  /* Punchy Neo-Brutalist Blue Palette */
-  --nb-blue: #3b82f6;            /* Bold vibrant neo-brutalist Royal Blue */
-  --nb-blue-light: #60a5fa;      /* Electric sky blue */
-  --nb-blue-deep: #1d4ed8;       /* Deep cobalt punch */
-  --nb-blue-ice: #bfdbfe;        /* Pastel ice blue */
-  --nb-cyan: #38bdf8;            /* High-voltage cyan */
-  --nb-indigo: #818cf8;          /* Indigo accent */
-
-  /* Geometry & Solid Brutalist Shadows */
-  --nb-border-w: 1px;
-  --nb-border-color: #0a0a0a;
-  --nb-border: var(--nb-border-w) solid var(--nb-border-color);
-  --nb-shadow: 4px 4px 0px #0a0a0a;
-  --nb-shadow-lg: 6px 6px 0px #0a0a0a;
-  --nb-shadow-sm: 2.5px 2.5px 0px #0a0a0a;
-  --nb-radius: 8px;
-
-  /* Typography */
-  --nb-font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --nb-font-mono: "JetBrains Mono", monospace;
-
-  font-family: var(--nb-font-display);
-  background-color: var(--nb-bg);
-  color: var(--nb-black);
   min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 
-/* --- Dark Mode Neo-Brutalism --- */
-.dark .public-ui,
-.public-ui.dark {
-  --nb-bg: #090d16;              /* Deep oceanic obsidian */
-  --nb-surface: #111827;         /* Raised card surface */
-  --nb-surface-alt: #1e293b;
-  --nb-black: #f8fafc;           /* Crisp off-white ink */
-  --nb-muted: #cbd5e1;           /* Readable body */
-  --nb-faint: #94a3b8;
-
-  --nb-border-color: #f8fafc;    /* Crisp white high-contrast outlines */
-  --nb-border: var(--nb-border-w) solid #f8fafc;
-  --nb-shadow: 4px 4px 0px #f8fafc;
-  --nb-shadow-lg: 6px 6px 0px #f8fafc;
-  --nb-shadow-sm: 2.5px 2.5px 0px #f8fafc;
-
-  --nb-blue: #3b82f6;
-  --nb-blue-light: #60a5fa;
-  --nb-blue-ice: #1d4ed8;
-  --nb-cyan: #38bdf8;
-}
-
-/* Base override on main */
 .public-ui main {
-  background-color: var(--nb-bg) !important;
-  color: var(--nb-black) !important;
+  background-color: var(--bg) !important;
+  color: var(--text-primary) !important;
 }
 
-/* --- Neo-Brutalist Typography --- */
 .public-ui h1,
 .public-ui h2,
 .public-ui h3,
 .public-ui h4,
-.public-ui h5 {
-  font-family: var(--nb-font-display);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--nb-black) !important;
+.public-ui h5,
+.public-ui h6 {
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.public-ui p,
-.public-ui li,
-.public-ui dt,
-.public-ui dd {
-  color: var(--nb-muted);
-  font-weight: 500;
-}
-
-/* --- Global Brutalist Elements: Cards & Articles --- */
-.public-ui article,
-.public-ui section > div > .rounded-xl,
-.public-ui section > div > .rounded-lg,
-.public-ui .rounded-2xl {
-  border: var(--nb-border) !important;
-  box-shadow: var(--nb-shadow) !important;
-  border-radius: var(--nb-radius) !important;
-  background-color: var(--nb-surface) !important;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+.public-ui article {
+  border-color: var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition), border-color var(--transition);
 }
 
 .public-ui article:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--nb-shadow-lg) !important;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
-/* --- Neo-Brutalist Buttons --- */
-.public-ui button,
-.public-ui a.inline-flex,
-.public-ui .public-nav__login {
-  border: var(--nb-border) !important;
-  box-shadow: var(--nb-shadow-sm) !important;
-  border-radius: var(--nb-radius) !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em;
-  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
-}
-
-.public-ui button:hover:not(:disabled),
-.public-ui a.inline-flex:hover,
-.public-ui .public-nav__login:hover {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: var(--nb-shadow) !important;
-}
-
-.public-ui button:active:not(:disabled),
-.public-ui a.inline-flex:active,
-.public-ui .public-nav__login:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px var(--nb-border-color) !important;
-}
-
-/* Primary Brutalist Button (Vibrant Electric Blue / Crisp White Text) */
-.public-ui .bg-blue-600,
-.public-ui .bg-blue-700,
-.public-ui .public-nav__login {
-  background-color: var(--nb-blue) !important;
-  color: #ffffff !important;
-}
-
-.public-ui .bg-blue-600:hover,
-.public-ui .public-nav__login:hover {
-  background-color: var(--nb-blue-deep) !important;
-  color: #ffffff !important;
-}
-
-/* Secondary Brutalist Button (Crisp Surface with Solid Stroke) */
-.public-ui .border-slate-300,
-.public-ui .border-slate-700 {
-  background-color: var(--nb-surface) !important;
-  color: var(--nb-black) !important;
-}
-
-/* --- Neo-Brutalist Inputs & Search --- */
 .public-ui input,
 .public-ui select,
 .public-ui textarea {
-  border: var(--nb-border) !important;
-  box-shadow: var(--nb-shadow-sm) !important;
-  border-radius: var(--nb-radius) !important;
-  background-color: var(--nb-surface) !important;
-  color: var(--nb-black) !important;
-  font-weight: 600;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .public-ui input:focus,
 .public-ui select:focus,
 .public-ui textarea:focus {
-  outline: none !important;
-  transform: translate(-1px, -1px);
-  box-shadow: var(--nb-shadow) !important;
-  border-color: var(--nb-border-color) !important;
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-dim);
 }
 
-/* --- Neo-Brutalist Badges / Tags --- */
-.public-ui .rounded-full,
-.public-ui span.rounded-md,
-.public-ui .inline-block {
-  border: var(--nb-border-w) solid var(--nb-border-color);
-  font-weight: 700;
+.public-ui input::placeholder,
+.public-ui textarea::placeholder {
+  color: var(--text-muted);
 }
 
-/* --- Public Navigation: Solid Brutalist Bar (Blue & White Theme) --- */
+.public-ui [class*="bg-[#3b82f6]"] {
+  background-color: var(--accent) !important;
+}
+
+.public-ui [class*="text-[#0a0a0a]"] {
+  color: var(--text-primary) !important;
+}
+
 .public-nav {
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid #0a0a0a;
-  background-color: var(--nb-blue);
-  color: #ffffff;
-  box-shadow: 0 4px 0px rgba(0, 0, 0, 0.1);
-}
-
-.dark .public-nav {
-  background-color: #0f1d38;
-  border-bottom: 1px solid #f8fafc;
-  box-shadow: 0 4px 0px rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .public-nav__inner {
@@ -207,348 +83,241 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 0;
+  padding: 12px 0;
 }
 
-.public-nav .public-brand {
+.public-nav .public-brand,
+.public-footer .public-brand {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  color: var(--text-primary);
   text-decoration: none;
-  color: #ffffff;
 }
 
-.public-nav .public-brand__mark {
+.public-brand__mark {
   display: inline-flex;
+  overflow: hidden;
   padding: 3px;
-  background-color: #ffffff;
-  border: 1px solid #0a0a0a;
-  border-radius: var(--nb-radius);
-  box-shadow: 2px 2px 0px #0a0a0a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-sm);
 }
 
-.dark .public-nav .public-brand__mark {
-  border-color: #ffffff;
-  box-shadow: 2px 2px 0px #ffffff;
-}
-
-.public-nav .public-brand strong {
+.public-brand strong {
   display: block;
-  font-size: 1.15rem;
-  font-weight: 800;
-  line-height: 1.1;
-  color: #ffffff !important;
-}
-
-.public-nav .public-brand small {
-  display: block;
-  font-size: 0.72rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #bfdbfe !important;
+  line-height: 1.2;
 }
 
-.public-nav__links {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.public-brand small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 
+.public-nav__links,
 .public-nav__items {
   display: flex;
   align-items: center;
-  gap: 6px;
+}
+
+.public-nav__links {
+  gap: 12px;
+}
+
+.public-nav__items {
+  gap: 4px;
 }
 
 .public-nav__link {
-  font-size: 0.88rem;
-  font-weight: 700;
-  padding: 8px 14px;
-  color: #ffffff !important;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
-  border: 1.5px solid transparent;
-  border-radius: var(--nb-radius);
-  transition: all 120ms ease;
+  transition: color var(--transition), background-color var(--transition);
 }
 
-.public-nav__link:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-color: #0a0a0a;
-  color: #ffffff !important;
-  box-shadow: 2px 2px 0px #0a0a0a;
-  transform: translate(-1px, -1px);
+.public-nav__link:hover,
+.public-nav__link.is-active {
+  background-color: var(--accent-dim);
+  color: var(--accent);
 }
 
-.dark .public-nav__link:hover {
-  border-color: #ffffff;
-  box-shadow: 2px 2px 0px #ffffff;
-}
-
-.public-nav__link.is-active,
-.dark .public-nav__link.is-active {
-  background-color: #ffffff !important;
-  color: var(--nb-blue-deep) !important;
-  border-color: #0a0a0a !important;
-  box-shadow: 2px 2px 0px #0a0a0a !important;
-}
-
-.dark .public-nav__link.is-active {
-  border-color: #ffffff !important;
-  box-shadow: 2px 2px 0px #ffffff !important;
-}
-
+.public-button,
 .public-nav__login {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 9px 18px;
-  font-size: 0.88rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: none;
-  background-color: #ffffff !important;
-  color: var(--nb-blue-deep) !important;
-  border: 1px solid #0a0a0a !important;
-  box-shadow: 2px 2px 0px #0a0a0a !important;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.dark .public-nav__login {
-  border-color: #ffffff !important;
-  box-shadow: 2px 2px 0px #ffffff !important;
+.public-button--primary,
+.public-nav__login {
+  background-color: var(--accent);
+  color: #ffffff;
 }
 
+.public-button--primary:hover,
 .public-nav__login:hover {
-  background-color: #eff6ff !important;
-  color: var(--nb-blue-deep) !important;
+  background-color: #1d4ed8;
+  color: #ffffff;
 }
 
 .public-nav__toggle {
   display: none;
-  background: #ffffff;
-  color: var(--nb-blue);
-  border: 1px solid #0a0a0a;
-  padding: 6px;
-  border-radius: var(--nb-radius);
-  box-shadow: 2px 2px 0px #0a0a0a;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 7px;
+  background: var(--bg-card);
+  color: var(--text-primary);
   cursor: pointer;
 }
 
-.dark .public-nav__toggle {
-  background: #0f172a;
-  color: #ffffff;
-  border-color: #ffffff;
-  box-shadow: 2px 2px 0px #ffffff;
-}
-
-/* --- Public Footer: Neo-Brutalist Stamp & Grid (Blue & White Theme) --- */
 .public-footer {
-  border-top: 1px solid #0a0a0a;
-  background-color: var(--nb-blue);
-  color: #ffffff !important;
   margin-top: 60px;
-}
-
-.dark .public-footer {
-  border-top: 1px solid #ffffff;
-  background-color: #091326;
+  border-top: 1px solid var(--border);
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
 }
 
 .public-footer__inner {
   width: min(100% - 32px, 1180px);
   margin-inline: auto;
-  padding: 56px 0 32px;
+  padding: 48px 0 28px;
 }
 
 .public-footer__grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 36px;
-}
-
-.public-footer p,
-.public-footer li,
-.public-footer small {
-  color: #e0f2fe !important;
-}
-
-.public-footer h3 {
-  color: #ffffff !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.4) !important;
-}
-
-.public-footer a {
-  color: #ffffff !important;
-}
-
-.public-footer a:hover {
-  color: #bfdbfe !important;
-}
-
-.public-footer .public-brand strong {
-  color: #ffffff !important;
-}
-
-.public-footer .public-brand small {
-  color: #bfdbfe !important;
-}
-
-.public-footer .public-brand__mark {
-  background-color: #ffffff;
-  border: 1px solid #0a0a0a;
-  box-shadow: 2px 2px 0px #0a0a0a;
-}
-
-.dark .public-footer .public-brand__mark {
-  border-color: #ffffff;
-  box-shadow: 2px 2px 0px #ffffff;
+  gap: 32px;
 }
 
 .public-footer__brand p {
   margin-top: 14px;
-  font-size: 0.92rem;
-  line-height: 1.6;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.65;
 }
 
 .public-footer__note {
-  margin-top: 14px;
   display: inline-block;
-  padding: 6px 12px;
-  background-color: #ffffff !important;
-  color: var(--nb-blue-deep) !important;
-  border: 1px solid #0a0a0a !important;
-  border-radius: var(--nb-radius);
-  box-shadow: 2px 2px 0px #0a0a0a;
-  font-weight: 700;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
   font-size: 0.78rem;
-}
-
-.dark .public-footer__note {
-  border-color: #ffffff !important;
-  box-shadow: 2px 2px 0px #ffffff;
+  line-height: 1.5;
 }
 
 .public-footer__column h3 {
-  font-size: 0.95rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 16px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--nb-border-color);
-  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .public-footer__column ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-footer__column a,
+.public-footer__external {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.public-footer__column a:hover,
+.public-footer__external:hover {
+  color: var(--accent);
+}
+
+.public-footer__support {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
 }
 
-.public-footer__column a {
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--nb-muted);
-  transition: color 120ms ease, transform 120ms ease;
-  display: inline-block;
-}
-
-.public-footer__column a:hover {
-  color: var(--nb-blue);
-  transform: translateX(3px);
-  font-weight: 700;
+.public-footer__external {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .public-footer__bottom {
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: var(--nb-border);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 0.82rem;
-  font-weight: 600;
+  margin-top: 36px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
 }
 
-/* --- Section Accents & Callouts --- */
-.public-ui .border-b {
-  border-bottom: var(--nb-border) !important;
-}
-
-.public-ui .border-t {
-  border-top: var(--nb-border) !important;
-}
-
-/* Highlight tags inside sections */
-.public-ui .text-blue-700,
-.public-ui .text-blue-600,
-.public-ui .text-blue-800 {
-  color: #1e3a8a !important;
-  background-color: var(--nb-surface-alt);
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--nb-border-color);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 1.5px 1.5px 0px var(--nb-border-color);
-  font-weight: 700;
-}
-
-.dark .public-ui .text-blue-700,
-.dark .public-ui .text-blue-600,
-.dark .public-ui .text-blue-800 {
-  background-color: #1e293b;
-  color: #93c5fd !important;
-  border-color: #f8fafc;
-  box-shadow: 1.5px 1.5px 0px #f8fafc;
-}
-
-/* Mobile Responsiveness for Neo-Brutalist Layout */
 @media (max-width: 900px) {
   .public-nav__toggle {
-    display: flex;
+    display: inline-flex;
   }
 
   .public-nav__links {
-    display: none;
     position: absolute;
     top: 100%;
-    left: 0;
     right: 0;
-    background: var(--nb-surface);
-    border-bottom: var(--nb-border);
-    padding: 18px 24px 24px;
-    box-shadow: 0 8px 0px rgba(0, 0, 0, 0.08);
+    left: 0;
+    display: none;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px 20px;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-md);
   }
 
   .public-nav__links.is-open {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .public-nav__items {
     display: grid;
-    gap: 8px;
+    gap: 4px;
   }
 
   .public-nav__link {
     display: block;
-    padding: 10px 14px;
-    border: 1px solid var(--nb-border-color);
+    padding: 10px 12px;
   }
 
   .public-nav__login {
     width: 100%;
-    justify-content: center;
-    margin-top: 14px;
+    margin-top: 8px;
   }
 
   .public-footer__grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
   }
 
   .public-footer__brand {

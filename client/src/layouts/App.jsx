@@ -135,7 +135,7 @@ function App() {
       <SEO pathname={location.pathname} meta={currentMeta} />
       <ErrorBoundary>
         <Suspense fallback={<FullScreenLoader />}>
-          <div className={isPublicUiRoute ? "public-ui" : undefined}>
+          <div className={`app-ui${isPublicUiRoute ? " public-ui" : ""}`}>
             <Routes>
             {/* Public */}
             <Route

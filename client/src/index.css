@@ -9,28 +9,28 @@
 :root {
   color-scheme: light;
 
-  /* Surface & Background Colors (Light, Soft Pastel) */
-  --bg:        #f5f4fa;  /* Base application canvas background */
-  --bg-raised: #faf9ff;  /* Elevated sections & sidebars */
-  --bg-card:   #ffffff;  /* Primary card container */
-  --bg-input:  #f0eef8;  /* Form field fills & tab backgrounds */
-  --bg-hover:  #ebe8f5;  /* Subtle hover interactive states */
+  /* Surface & Background Colors */
+  --bg:        #f8fafc;
+  --bg-raised: #f1f5f9;
+  --bg-card:   #ffffff;
+  --bg-input:  #f8fafc;
+  --bg-hover:  #f1f5f9;
 
   /* Borders & Dividers */
-  --border:        rgba(110, 86, 207, 0.10); /* Soft subtle divider */
-  --border-strong: rgba(110, 86, 207, 0.20); /* Card / Input boundary */
-  --border-accent: rgba(110, 86, 207, 0.40); /* Focused highlight / active tab */
+  --border:        rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --border-accent: rgba(37, 99, 235, 0.4);
 
   /* Typography Colors */
-  --text-primary:   #1e1a30; /* High contrast navy-charcoal */
-  --text-secondary: #6b6589; /* Subtitle / label text */
-  --text-muted:     #a89fc4; /* Captions / placeholders */
-  --text-accent:    #6e56cf; /* Accent highlight text */
+  --text-primary:   #0f172a;
+  --text-secondary: #475569;
+  --text-muted:     #94a3b8;
+  --text-accent:    #2563eb;
 
-  /* Primary Accent & Brand (Purple Violet #6E56CF) */
-  --accent:       #6e56cf;
-  --accent-dim:   rgba(110, 86, 207, 0.08);
-  --accent-glow:  rgba(110, 86, 207, 0.16);
+  /* Primary Accent & Brand */
+  --accent:       #2563eb;
+  --accent-dim:   rgba(37, 99, 235, 0.08);
+  --accent-glow:  rgba(37, 99, 235, 0.16);
 
   /* Semantic Destructive & State Colors */
   --green:        #30a46c;                  /* Success Green */
@@ -50,40 +50,41 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Border Radii Hierarchy */
-  --radius-sm: 6px;   /* Small elements (buttons, inputs, pills) */
-  --radius-md: 10px;  /* Medium components (cards, list items, dropdowns) */
-  --radius-lg: 14px;  /* Modals / Large cards / Workspace panes */
-  --radius-xl: 20px;  /* Auth containers / Hero elements */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
   /* Motion & Transitions */
   --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Multi-layered Soft Shadows (Violet-tinted) */
-  --shadow-sm: 0 1px 4px rgba(110, 86, 207, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 16px rgba(110, 86, 207, 0.10), 0 2px 4px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 12px 40px rgba(110, 86, 207, 0.14), 0 4px 8px rgba(0, 0, 0, 0.04);
+  /* Subtle elevation */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg:        #090d16;
-  --bg-raised: #0f172a;
+  --bg:        #0b1120;
+  --bg-raised: #111827;
   --bg-card:   #1e293b;
-  --bg-input:  #1e293b;
-  --bg-hover:  #334155;
+  --bg-input:  #0f172a;
+  --bg-hover:  #273449;
 
-  --border:        rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --border-accent: rgba(110, 86, 207, 0.60);
+  --border:        rgba(226, 232, 240, 0.1);
+  --border-strong: rgba(226, 232, 240, 0.16);
+  --border-accent: rgba(96, 165, 250, 0.55);
 
   --text-primary:   #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted:     #64748b;
-  --text-accent:    #a78bfa;
+  --text-secondary: #cbd5e1;
+  --text-muted:     #94a3b8;
+  --text-accent:    #93c5fd;
 
-  --accent-dim:   rgba(110, 86, 207, 0.20);
-  --accent-glow:  rgba(110, 86, 207, 0.35);
+  --accent:       #3b82f6;
+  --accent-dim:   rgba(59, 130, 246, 0.16);
+  --accent-glow:  rgba(59, 130, 246, 0.28);
 }
 
 @layer base {
@@ -136,11 +137,11 @@
 .btn-primary {
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(110, 86, 207, 0.30);
+  box-shadow: var(--shadow-sm);
 }
 .btn-primary:hover {
   opacity: 0.94;
-  box-shadow: 0 6px 20px rgba(110, 86, 207, 0.38);
+  box-shadow: var(--shadow-md);
 }
 .btn-primary:active { transform: scale(0.98); }
 
@@ -157,16 +158,16 @@
 .btn-danger {
   background: var(--red);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(229, 72, 77, 0.30);
+  box-shadow: var(--shadow-sm);
 }
 .btn-danger:hover {
   opacity: 0.94;
-  box-shadow: 0 6px 20px rgba(229, 72, 77, 0.38);
+  box-shadow: var(--shadow-md);
 }
 
 /* Status Pills & Badges */
 .status-pill {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 500;
   padding: 3px 10px;
@@ -235,7 +236,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 8px 14px;
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 13px;
   color: var(--text-primary);
   outline: none;
@@ -263,6 +264,34 @@
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
+}
+
+/* Normalize legacy neo-brutalist utility classes across every app route. */
+.app-ui {
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+}
+
+.app-ui [class*="shadow-["] {
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.app-ui [class*="border-zinc-900"],
+.app-ui [class*="border-black"],
+.app-ui [class*="border-white"],
+.app-ui [class*="border-[#0a0a0a]"],
+.app-ui [class*="border-[#18181b]"] {
+  border-color: var(--border-strong) !important;
+}
+
+.app-ui [class~="font-black"],
+.app-ui [class~="font-extrabold"] {
+  font-weight: 700 !important;
+}
+
+.app-ui [class*="hover:-translate-"]:hover,
+.app-ui [class*="active:translate-"]:active {
+  transform: none !important;
 }
 
 @keyframes fadeIn {
