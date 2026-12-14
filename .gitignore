@@ -23,6 +23,11 @@ sa-key.json
 *.key
 *.cert
 *.crt
+*.p12
+*.pfx
+secrets.json
+credentials.json
+service-account.json
 
 # Dependencies
 node_modules/
@@ -51,6 +56,8 @@ dist-ssr/
 build/
 **/build/
 .output/
+.next/
+out/
 .vite/
 .cache/
 .turbo/
@@ -136,3 +143,92 @@ lerna-debug.log*
 .project
 .classpath
 .settings/
+
+# Python caches and virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+env/
+.venv/
+.pytest_cache/
+.mypy_cache/
+
+# Docker data and archives
+docker-data/
+*.tar
+
+# Temporary files and archives
+temp/
+*.tmp
+*.zip
+*.tar.gz
+*.rar
+
+# Test output
+playwright-report/
+test-results/
+
+# Local development
+.local/
+.history/
+
+# AI tools and agent-generated files
+.claude/
+claude-settings.json
+claude_settings.json
+.claude_files/
+.gemini/
+.idx/
+.codex/
+.openai/
+.chatgpt/
+.cursor/
+.cursorignore
+.cursorindexingignore
+.windsurf/
+.codeium/
+.kilocode/
+.cline/
+.roo/
+.continue/
+.aider*
+aider.conf.yml
+.copilot/
+.tabnine/
+.supermaven/
+.amp/
+.devin/
+.pythagora/
+gpt-pilot-debug.log
+gpt-pilot-debug-ste*.log
+.qodo/
+.codiumai/
+.replit
+.upm/
+.zed/
+.omc/
+.pear/
+.bolt/
+.lovable/
+.ai/
+.agents/
+.agent/
+.skills/
+.memory/
+.prompt-cache/
+.llm-cache/
+.context/
+agent-config.json
+agent-config.yaml
+agent-config.yml
+.agentrc
+
+# Website standards auditor output
+audit_findings.json
+gap_identification.md
+fix_summary.md
+media_replacements.json
+lighthouse-report.json
+lighthouse-report.html

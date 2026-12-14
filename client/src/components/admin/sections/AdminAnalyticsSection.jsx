@@ -18,7 +18,7 @@ import { getAdminAnalytics } from "@/api/admin.js";
 
 // Helper to format integers with commas
 function formatNumber(num) {
-  if (num === null || num === undefined) return "0";
+  if (!Number.isFinite(num)) return "Unavailable";
   return new Intl.NumberFormat("en-IN").format(num);
 }
 
@@ -49,6 +49,7 @@ export default function AdminAnalyticsSection() {
   const [timeframe, setTimeframe] = useState("24h");
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [hoverPos, setHoverPos] = useState({ x: 0, y: 0 });
   const [cleanView, setCleanView] = useState(false);
@@ -58,12 +59,18 @@ export default function AdminAnalyticsSection() {
   const fetchAnalytics = async (tf = timeframe) => {
     try {
       setLoading(true);
+      setLoadError(false);
       const res = await getAdminAnalytics({ timeframe: tf });
-      if (res && res.success) {
-        setData(res.data);
+      if (!res?.success || !res.data) {
+        setData(null);
+        setLoadError(true);
+        return;
       }
+      setData(res.data);
     } catch (err) {
       console.error("Failed to load admin analytics:", err);
+      setData(null);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -173,12 +180,12 @@ export default function AdminAnalyticsSection() {
   };
 
   // Summary figures
-  const totalUsers = data?.total_users || 6000;
-  const activeToday = data?.active_today || 1;
-  const peakDaily = data?.peak_daily_users || 480;
-  const peakDate = data?.peak_date || "Today";
-  const changePct = data?.change_percent !== undefined ? data.change_percent : 12.8;
-  const isPositive = changePct >= 0;
+  const totalUsers = data?.total_users;
+  const activeToday = data?.active_today;
+  const peakDaily = data?.peak_daily_users;
+  const peakDate = data?.peak_date;
+  const changePct = data?.change_percent;
+  const isPositive = Number.isFinite(changePct) && changePct >= 0;
 
   // Selected or active highlight point
   const activeDisplay = hoveredPoint || (chartPoints.length > 0 ? chartPoints[chartPoints.length - 1] : null);
@@ -199,14 +206,11 @@ export default function AdminAnalyticsSection() {
                   <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
                 <span className="text-[11px] font-black tracking-widest uppercase text-emerald-600 dark:text-emerald-400">
-                  LIVE PLATFORM PULSE · DB 3 STATS
-                </span>
-                <span className="rounded-md border border-zinc-900 bg-amber-300 px-2 py-0.5 text-[10px] font-black uppercase text-zinc-900 shadow-[1px_1px_0px_#18181b] dark:border-white dark:bg-amber-400 dark:shadow-[1px_1px_0px_#ffffff]">
-                  🎉 6K Milestone
+                  DATABASE-BACKED ANALYTICS
                 </span>
               </div>
               <h1 className="text-xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-2xl">
-                Platform Analytics & User Adoption Market
+                Platform Activity
               </h1>
             </div>
           </div>
@@ -261,41 +265,37 @@ export default function AdminAnalyticsSection() {
 
       {/* 4 Primary KPI Market Cards */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {/* KPI 1: Total Users (Milestone Highlight) */}
+        {/* KPI 1: Registered accounts */}
         <div className="relative overflow-hidden rounded-xl border border-zinc-900 bg-white p-4 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
           <div className="flex items-center justify-between text-xs font-black uppercase text-zinc-500 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
               <Users className="h-4 w-4 text-blue-500" />
-              Total Platform Users
+              Registered Accounts
             </span>
             <span className="rounded-md border border-emerald-600 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-black text-emerald-700 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-300">
-              6K+ ATH
+              DATABASE
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl">
               {formatNumber(totalUsers)}
             </span>
-            <span className="inline-flex items-center text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              <ArrowUpRight className="h-3.5 w-3.5 stroke-[3]" />
-              100%
-            </span>
           </div>
           <p className="mt-1 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
-            Verified engineering campus profiles
+            Account records in the core database
           </p>
         </div>
 
-        {/* KPI 2: Active Today (DAU) */}
+        {/* KPI 2: Observed active accounts today */}
         <div className="relative overflow-hidden rounded-xl border border-zinc-900 bg-white p-4 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
           <div className="flex items-center justify-between text-xs font-black uppercase text-zinc-500 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
               <Activity className="h-4 w-4 text-emerald-500" />
-              Active Today (DAU)
+              Active Today
             </span>
             <span className="flex items-center gap-1 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              LIVE
+              OBSERVED
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
@@ -312,23 +312,23 @@ export default function AdminAnalyticsSection() {
               ) : (
                 <ArrowDownRight className="h-3.5 w-3.5 stroke-[3]" />
               )}
-              {Math.abs(changePct)}%
+              {Number.isFinite(changePct) ? `${Math.abs(changePct).toFixed(1)}% range` : "Unavailable"}
             </span>
           </div>
           <p className="mt-1 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
-            Unique active daily users today
+            Distinct accounts from audit activity or last-seen records
           </p>
         </div>
 
-        {/* KPI 3: Peak Daily Users (All-Time High) */}
+        {/* KPI 3: Peak observed daily active accounts */}
         <div className="relative overflow-hidden rounded-xl border border-zinc-900 bg-white p-4 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
           <div className="flex items-center justify-between text-xs font-black uppercase text-zinc-500 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
               <Flame className="h-4 w-4 text-amber-500" />
-              Peak Daily Active (ATH)
+              Peak Observed DAU
             </span>
             <span className="rounded-md border border-amber-600 bg-amber-50 px-1.5 py-0.5 text-[10px] font-black text-amber-700 dark:border-amber-400 dark:bg-amber-950/60 dark:text-amber-300">
-              Record
+              OBSERVED
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
@@ -340,16 +340,16 @@ export default function AdminAnalyticsSection() {
             </span>
           </div>
           <p className="mt-1 text-[11px] font-bold text-zinc-600 dark:text-zinc-400 truncate">
-            Achieved {peakDate || "during semester session"}
+            Observed on {peakDate || "date unavailable"}
           </p>
         </div>
 
-        {/* KPI 4: 30D Active Trajectory / Velocity */}
+        {/* KPI 4: 30-day active accounts */}
         <div className="relative overflow-hidden rounded-xl border border-zinc-900 bg-white p-4 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
           <div className="flex items-center justify-between text-xs font-black uppercase text-zinc-500 dark:text-zinc-400">
             <span className="flex items-center gap-1.5">
               <Zap className="h-4 w-4 text-violet-500" />
-              Monthly Engagement
+              30-Day Active Accounts
             </span>
             <span className="rounded-md border border-violet-600 bg-violet-50 px-1.5 py-0.5 text-[10px] font-black text-violet-700 dark:border-violet-400 dark:bg-violet-950/60 dark:text-violet-300">
               MAU
@@ -357,26 +357,26 @@ export default function AdminAnalyticsSection() {
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl">
-              {formatNumber(data?.active_monthly_users || Math.round(totalUsers * 0.72))}
+              {formatNumber(data?.active_monthly_users)}
             </span>
             <span className="text-xs font-bold text-violet-600 dark:text-violet-400">
-              {data?.engagement_rate ? `${data.engagement_rate}%` : "72% Rate"}
+              {Number.isFinite(data?.engagement_rate) ? `${data.engagement_rate.toFixed(1)}% share` : "Unavailable"}
             </span>
           </div>
           <p className="mt-1 text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
-            30-day active student retention
+            Distinct accounts with audit activity in the last 30 days
           </p>
         </div>
       </div>
 
-      {/* Main Trade Market Usage Chart Canvas */}
+      {/* Activity chart */}
       <div className="relative rounded-xl border border-zinc-900 bg-white p-4 shadow-[3px_3px_0px_#18181b] dark:border-white dark:bg-[#111827] dark:shadow-[3px_3px_0px_#ffffff]">
         {/* Chart Header Bar */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
           <div>
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                TICKER · BITCENTRAL / IN-STUDENTS
+                ACTIVITY · BIT CENTRAL
               </span>
               <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-black text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 {timeframe.toUpperCase()} TIMEFRAME
@@ -384,10 +384,10 @@ export default function AdminAnalyticsSection() {
             </div>
             <div className="mt-1 flex items-baseline gap-3">
               <span className="font-mono text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
-                {activeDisplay ? formatNumber(activeDisplay.value) : formatNumber(totalUsers)}
+                {formatNumber(activeDisplay?.value)}
               </span>
               <span className="text-xs font-black uppercase text-zinc-500 dark:text-zinc-400">
-                {timeframe === "growth" ? "Cumulative Users" : "Active Users"}
+                {timeframe === "growth" || timeframe === "all" ? "Registered Accounts" : "Active Accounts"}
               </span>
               {activeDisplay && (
                 <span className="rounded border border-zinc-300 bg-zinc-50 px-2 py-0.5 text-xs font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
@@ -404,7 +404,7 @@ export default function AdminAnalyticsSection() {
                 Period High
               </span>
               <span className="font-black text-emerald-600 dark:text-emerald-400">
-                {formatNumber(data?.period_high || maxVal)}
+                {formatNumber(data?.period_high)}
               </span>
             </div>
             <div className="h-6 w-[1px] bg-zinc-200 dark:bg-zinc-800" />
@@ -419,10 +419,10 @@ export default function AdminAnalyticsSection() {
             <div className="h-6 w-[1px] bg-zinc-200 dark:bg-zinc-800" />
             <div className="text-right">
               <span className="block text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
-                Total Requests
+                Audit Events (Range)
               </span>
               <span className="font-black text-blue-600 dark:text-blue-400">
-                {formatNumber(data?.period_volume || data?.total_requests || 85400)}
+                {formatNumber(data?.period_volume)}
               </span>
             </div>
           </div>
@@ -435,13 +435,24 @@ export default function AdminAnalyticsSection() {
               <div className="flex flex-col items-center gap-2">
                 <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
                 <span className="font-mono text-xs font-black uppercase text-zinc-600 dark:text-zinc-400">
-                  Calculating Real-time Telemetry...
+                  Loading analytics data...
                 </span>
               </div>
             </div>
           )}
 
-          <svg
+          {!loading && (loadError || chartPoints.length === 0) && (
+            <div
+              role={loadError ? "alert" : undefined}
+              className="flex h-[260px] items-center justify-center px-4 text-center font-mono text-xs font-bold text-zinc-600 dark:text-zinc-400 sm:h-[300px]"
+            >
+              {loadError
+                ? "Analytics data is unavailable. Refresh to try again."
+                : "No recorded history is available for this timeframe."}
+            </div>
+          )}
+
+          {!loading && !loadError && chartPoints.length > 0 && <svg
             ref={svgRef}
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             className="w-full h-[260px] sm:h-[300px] cursor-crosshair overflow-visible"
@@ -515,7 +526,7 @@ export default function AdminAnalyticsSection() {
               />
             )}
 
-            {/* Peak ATH Highlight Point */}
+            {/* Peak point */}
             {peakPoint && (
               <g>
                 <circle
@@ -539,7 +550,7 @@ export default function AdminAnalyticsSection() {
                   textAnchor="middle"
                   className="fill-amber-600 dark:fill-amber-400 font-mono text-[10px] font-black"
                 >
-                  ★ ATH {formatNumber(peakPoint.value)}
+                  Peak {formatNumber(peakPoint.value)}
                 </text>
               </g>
             )}
@@ -586,7 +597,7 @@ export default function AdminAnalyticsSection() {
                 </text>
               );
             })}
-          </svg>
+          </svg>}
 
           {/* Floating Interactive Hover Tooltip Badge */}
           {hoveredPoint && (
@@ -606,7 +617,7 @@ export default function AdminAnalyticsSection() {
                   {formatNumber(hoveredPoint.value)}
                 </span>
                 <span className="text-[10px] font-bold text-zinc-300 uppercase">
-                  {timeframe === "growth" ? "Total" : "Active"}
+                  {timeframe === "growth" || timeframe === "all" ? "Registered" : "Active"}
                 </span>
               </div>
             </div>
@@ -617,37 +628,37 @@ export default function AdminAnalyticsSection() {
         <div className="mt-3 grid grid-cols-2 gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800 sm:grid-cols-4 font-mono text-xs">
           <div className="flex flex-col">
             <span className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
-              Period High (ATH)
+              Period High
             </span>
             <span className="font-black text-zinc-900 dark:text-zinc-100">
-              {formatNumber(data?.period_high || maxVal)} users
+              {formatNumber(data?.period_high)} accounts
             </span>
           </div>
 
           <div className="flex flex-col">
             <span className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
-              Period Low Floor
+              Period Low
             </span>
             <span className="font-black text-zinc-900 dark:text-zinc-100">
-              {formatNumber(data?.period_low || minVal)} users
+              {formatNumber(data?.period_low)} accounts
             </span>
           </div>
 
           <div className="flex flex-col">
             <span className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
-              Average Velocity
+              Average Per Interval
             </span>
             <span className="font-black text-emerald-600 dark:text-emerald-400">
-              {formatNumber(data?.period_average || Math.round((minVal + maxVal) / 2))} DAU / day
+              {formatNumber(data?.period_average)} accounts
             </span>
           </div>
 
           <div className="flex flex-col">
             <span className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
-              DB 3 Active Logs
+              Audit Log Events
             </span>
             <span className="font-black text-blue-600 dark:text-blue-400">
-              {formatNumber(data?.period_volume || data?.total_requests || 124500)} logs
+              {formatNumber(data?.total_requests)} total events
             </span>
           </div>
         </div>

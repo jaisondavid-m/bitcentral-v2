@@ -74,7 +74,7 @@ Powered by a modern **React 19** frontend and a robust **Go (Gin Framework)** ba
 - **Payment Successful Honor Wall (`/payment-successful`)**: Automated post-payment redirection page featuring inspirational quotes and patron certificates to celebrate donators.
 
 ### 🛡️ Admin Governance Suite
-- **Comprehensive Admin Dashboard (`/admin`)**: Real-time overview of active student sessions, system analytics, and quick admin actions.
+- **Comprehensive Admin Dashboard (`/admin`)**: Database-backed overview and activity metrics. Failed or unavailable analytics data is shown as unavailable. See the [analytics and monetization implementation notes](./docs/ANALYTICS_MONETIZATION_IMPLEMENTATION.md).
 - **User Governance (`/admin/users`)**: Manage user roles, grant admin privileges, and inspect active presence (`PING_ON`).
 - **Question Bank Management (`/admin/qb`)**: Upload, categorize, edit, or remove exam papers and answer key PDFs.
 - **FAQ Questions (`/faq-questions`)**: Students submit questions under administrator-created topic and level cards; admins review, edit, approve, reject, and remove submissions.
