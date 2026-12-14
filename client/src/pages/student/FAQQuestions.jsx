@@ -453,10 +453,13 @@ export default function FAQQuestions() {
                 )}
 
                 <div className="space-y-3">
-                  {selectedLevel.questions.length ? selectedLevel.questions.map((question) => (
+                  {selectedLevel.questions.length ? selectedLevel.questions.map((question, index) => (
                     <article key={question.id} className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="whitespace-pre-wrap text-sm leading-6">{question.question_text}</p>
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="shrink-0 text-sm font-bold text-zinc-500">{index + 1}.</span>
+                          <p className="whitespace-pre-wrap text-sm leading-6">{question.question_text}</p>
+                        </div>
                         {isAdmin && (
                           <button
                             type="button"
@@ -522,7 +525,7 @@ export default function FAQQuestions() {
                         value={newLevelTitle}
                         onChange={(event) => setNewLevelTitle(event.target.value)}
                         maxLength={120}
-                        placeholder="e.g. First Year"
+                        placeholder="e.g. C Programming"
                         className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm font-medium outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900"
                       />
                     </label>
