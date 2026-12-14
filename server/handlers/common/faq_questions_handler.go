@@ -210,6 +210,39 @@ func parseFAQQuestionJSON(reader io.Reader) ([]string, error) {
 	return questions, nil
 }
 
+func parseFAQQuestionPaste(text string) ([]string, error) {
+	if len([]byte(text)) > maxFAQBulkUploadBytes {
+		return nil, errors.New("pasted questions must be 5 MB or smaller")
+	}
+	content := strings.TrimSpace(text)
+	if content == "" {
+		return nil, errors.New("paste at least one question")
+	}
+	if strings.HasPrefix(content, "[") && strings.HasSuffix(content, "]") {
+		return parseFAQQuestionJSON(strings.NewReader(content))
+	}
+
+	lines := strings.Split(content, "\n")
+	questions := make([]string, 0, len(lines))
+	for index, line := range lines {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		question, err := faqQuestionText(line)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: %w", index+1, err)
+		}
+		questions = append(questions, question)
+		if len(questions) > maxFAQBulkUploadQuestions {
+			return nil, fmt.Errorf("paste may contain at most %d questions", maxFAQBulkUploadQuestions)
+		}
+	}
+	if len(questions) == 0 {
+		return nil, errors.New("paste at least one question")
+	}
+	return questions, nil
+}
+
 func (h *FAQQuestionsHandler) ready(c *gin.Context) bool {
 	if h.DB == nil {
 		faqJSONError(c, http.StatusInternalServerError, "FAQ questions database is unavailable")
@@ -500,28 +533,54 @@ func (h *FAQQuestionsHandler) AdminBulkUploadQuestions(c *gin.Context) {
 	}
 
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxFAQBulkUploadBytes+(1<<20))
-	file, fileHeader, err := c.Request.FormFile("file")
-	if err != nil {
-		var maxBytesErr *http.MaxBytesError
-		if errors.As(err, &maxBytesErr) {
+	var questions []string
+	var err error
+	contentType := strings.ToLower(c.ContentType())
+	if strings.HasPrefix(contentType, "multipart/form-data") {
+		file, fileHeader, err := c.Request.FormFile("file")
+		if err != nil {
+			var maxBytesErr *http.MaxBytesError
+			if errors.As(err, &maxBytesErr) {
+				faqJSONError(c, http.StatusRequestEntityTooLarge, "Upload must be 5 MB or smaller")
+				return
+			}
+			faqJSONError(c, http.StatusBadRequest, "A CSV or JSON file is required")
+			return
+		}
+		defer file.Close()
+		if c.Request.MultipartForm != nil {
+			defer c.Request.MultipartForm.RemoveAll()
+		}
+		if fileHeader.Size > maxFAQBulkUploadBytes {
 			faqJSONError(c, http.StatusRequestEntityTooLarge, "Upload must be 5 MB or smaller")
 			return
 		}
-		faqJSONError(c, http.StatusBadRequest, "A CSV or JSON file is required")
-		return
-	}
-	defer file.Close()
-	if c.Request.MultipartForm != nil {
-		defer c.Request.MultipartForm.RemoveAll()
-	}
-	if fileHeader.Size > maxFAQBulkUploadBytes {
-		faqJSONError(c, http.StatusRequestEntityTooLarge, "Upload must be 5 MB or smaller")
-		return
-	}
 
-	questions, err := parseFAQQuestionUpload(file, filepath.Ext(fileHeader.Filename))
-	if err != nil {
-		faqJSONError(c, http.StatusBadRequest, err.Error())
+		questions, err = parseFAQQuestionUpload(file, filepath.Ext(fileHeader.Filename))
+		if err != nil {
+			faqJSONError(c, http.StatusBadRequest, err.Error())
+			return
+		}
+	} else if strings.HasPrefix(contentType, "application/json") {
+		var body struct {
+			Text string `json:"text" binding:"required"`
+		}
+		if err := c.ShouldBindJSON(&body); err != nil {
+			var maxBytesErr *http.MaxBytesError
+			if errors.As(err, &maxBytesErr) {
+				faqJSONError(c, http.StatusRequestEntityTooLarge, "Pasted content must be 5 MB or smaller")
+				return
+			}
+			faqJSONError(c, http.StatusBadRequest, "Pasted questions are required")
+			return
+		}
+		questions, err = parseFAQQuestionPaste(body.Text)
+		if err != nil {
+			faqJSONError(c, http.StatusBadRequest, err.Error())
+			return
+		}
+	} else {
+		faqJSONError(c, http.StatusUnsupportedMediaType, "Send a CSV/JSON file or pasted questions")
 		return
 	}
 

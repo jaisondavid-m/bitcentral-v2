@@ -30,6 +30,11 @@ export async function bulkUploadFAQQuestions(levelId, file) {
   return dataFrom(response);
 }
 
+export async function bulkPasteFAQQuestions(levelId, text) {
+  const response = await api.post(`/admin/faq-questions/levels/${levelId}/questions/bulk`, { text });
+  return dataFrom(response);
+}
+
 export async function listAdminFAQQuestions(status = "") {
   const params = status ? `?status=${encodeURIComponent(status)}` : "";
   const response = await api.get(`/admin/faq-questions/questions${params}`);

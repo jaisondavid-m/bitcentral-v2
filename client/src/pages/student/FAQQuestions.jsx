@@ -3,6 +3,7 @@ import { Check, ChevronLeft, ChevronRight, CircleHelp, Layers3, LoaderCircle, Pl
 import { useAuth } from "@/context/StudentContext.jsx";
 import { normalizeApiError } from "@/api/axios.js";
 import {
+  bulkPasteFAQQuestions,
   bulkUploadFAQQuestions,
   createFAQQuestionCard,
   createFAQQuestionLevel,
@@ -51,6 +52,8 @@ export default function FAQQuestions() {
   const [questionDraft, setQuestionDraft] = useState("");
   const [newCardTitle, setNewCardTitle] = useState("");
   const [newLevelTitle, setNewLevelTitle] = useState("");
+  const [bulkUploadMode, setBulkUploadMode] = useState("paste");
+  const [bulkPasteText, setBulkPasteText] = useState("");
   const [bulkUploadFile, setBulkUploadFile] = useState(null);
   const [moderationFilter, setModerationFilter] = useState("pending");
   const [loading, setLoading] = useState(true);
@@ -186,6 +189,23 @@ export default function FAQQuestions() {
   const handleBulkUpload = async (event) => {
     event.preventDefault();
     if (!selectedLevel) return;
+    if (bulkUploadMode === "paste") {
+      const text = bulkPasteText.trim();
+      if (!text) {
+        setError("Paste at least one question.");
+        return;
+      }
+      if (new Blob([text]).size > 5 * 1024 * 1024) {
+        setError("The pasted content must be 5 MB or smaller.");
+        return;
+      }
+      await mutate(
+        () => bulkPasteFAQQuestions(selectedLevel.id, text),
+        (result) => `Pasted and published ${result.inserted_count} questions.`,
+        () => setBulkPasteText("")
+      );
+      return;
+    }
     if (!bulkUploadFile) {
       setError("Choose a CSV or JSON file to upload.");
       return;
@@ -308,24 +328,65 @@ export default function FAQQuestions() {
 
                 {isAdmin && (
                   <form onSubmit={handleBulkUpload} className={`${panelClass} mb-5`}>
+                    <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Bulk upload method">
+                      <button
+                        type="button"
+                        aria-pressed={bulkUploadMode === "paste"}
+                        className={bulkUploadMode === "paste" ? buttonClass : quietButtonClass}
+                        onClick={() => setBulkUploadMode("paste")}
+                        disabled={working}
+                      >
+                        Paste questions
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={bulkUploadMode === "file"}
+                        className={bulkUploadMode === "file" ? buttonClass : quietButtonClass}
+                        onClick={() => setBulkUploadMode("file")}
+                        disabled={working}
+                      >
+                        Upload CSV/JSON
+                      </button>
+                    </div>
                     <div className="flex flex-wrap items-end gap-3">
-                      <label htmlFor="faq-bulk-upload" className="min-w-[220px] flex-1 text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                        Bulk upload questions
-                        <input
-                          ref={bulkUploadInputRef}
-                          id="faq-bulk-upload"
-                          type="file"
-                          accept=".csv,.json"
-                          onChange={(event) => setBulkUploadFile(event.target.files?.[0] || null)}
-                          className="mt-1.5 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium dark:border-zinc-700 dark:bg-zinc-900"
-                        />
-                      </label>
-                      <button className={buttonClass} type="submit" disabled={working || !bulkUploadFile}>
-                        <Upload className="h-4 w-4" /> Upload file
+                      {bulkUploadMode === "paste" ? (
+                        <label htmlFor="faq-bulk-paste" className="min-w-[220px] flex-1 text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                          Paste questions
+                          <textarea
+                            id="faq-bulk-paste"
+                            value={bulkPasteText}
+                            onChange={(event) => setBulkPasteText(event.target.value)}
+                            rows={7}
+                            placeholder={"Paste one question per line, or paste a JSON array."}
+                            className="mt-1.5 block w-full resize-y rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm font-medium outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900"
+                          />
+                        </label>
+                      ) : (
+                        <label htmlFor="faq-bulk-upload" className="min-w-[220px] flex-1 text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                          Choose CSV or JSON file
+                          <input
+                            ref={bulkUploadInputRef}
+                            id="faq-bulk-upload"
+                            type="file"
+                            accept=".csv,.json"
+                            onChange={(event) => setBulkUploadFile(event.target.files?.[0] || null)}
+                            className="mt-1.5 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium dark:border-zinc-700 dark:bg-zinc-900"
+                          />
+                        </label>
+                      )}
+                      <button
+                        className={buttonClass}
+                        type="submit"
+                        disabled={working || (bulkUploadMode === "paste" ? !bulkPasteText.trim() : !bulkUploadFile)}
+                      >
+                        <Upload className="h-4 w-4" />
+                        {bulkUploadMode === "paste" ? "Paste & publish" : "Upload file"}
                       </button>
                     </div>
                     <p className="mt-2 text-xs text-zinc-500">
-                      CSV needs a <code>question_text</code> header. JSON may be an array of strings or objects with <code>question_text</code>. Admin uploads publish immediately; maximum 500 questions and 5 MB per file.
+                      {bulkUploadMode === "paste"
+                        ? "Paste one question per line or a JSON array; blank lines are ignored. Admin uploads publish immediately, with a maximum of 500 questions and 5 MB."
+                        : "CSV needs a question_text header. JSON may be an array of strings or objects with question_text. Admin uploads publish immediately, with a maximum of 500 questions and 5 MB."}
                     </p>
                   </form>
                 )}

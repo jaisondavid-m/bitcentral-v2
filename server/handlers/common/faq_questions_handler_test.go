@@ -63,6 +63,28 @@ func TestParseFAQQuestionJSON(t *testing.T) {
 	}
 }
 
+func TestParseFAQQuestionPaste(t *testing.T) {
+	questions, err := parseFAQQuestionPaste("  First question?\r\n\r\n Second question? \n")
+	if err != nil {
+		t.Fatalf("parseFAQQuestionPaste() error = %v", err)
+	}
+	if len(questions) != 2 || questions[0] != "First question?" || questions[1] != "Second question?" {
+		t.Fatalf("parseFAQQuestionPaste() = %#v; want two trimmed questions", questions)
+	}
+
+	jsonQuestions, err := parseFAQQuestionPaste("[\n  \"First question?\",\n  \"Second question?\"\n]")
+	if err != nil {
+		t.Fatalf("parseFAQQuestionPaste() JSON error = %v", err)
+	}
+	if len(jsonQuestions) != 2 || jsonQuestions[0] != "First question?" || jsonQuestions[1] != "Second question?" {
+		t.Fatalf("parseFAQQuestionPaste() JSON = %#v; want two questions", jsonQuestions)
+	}
+
+	if _, err := parseFAQQuestionPaste(" \n "); err == nil {
+		t.Fatal("parseFAQQuestionPaste() accepted empty input")
+	}
+}
+
 func TestParseFAQQuestionUploadLimits(t *testing.T) {
 	questions := make([]string, maxFAQBulkUploadQuestions+1)
 	for index := range questions {
