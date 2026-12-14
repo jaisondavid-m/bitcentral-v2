@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { logout } from "@/config/auth.js";
 import { LogOut, Menu, Moon, Star, Sun, X } from "lucide-react";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { useTheme } from "@/context/ThemeContext.jsx";
+import AdSenseUnit from "@/components/common/AdSenseUnit.jsx";
 import NotificationBell from "@/components/notifications/NotificationBell.jsx";
 import LogoutConfirmModal from "@/components/modals/LogoutConfirmModal.jsx";
 import { haptics } from "@/utils/haptics.js";
@@ -12,6 +13,7 @@ import { haptics } from "@/utils/haptics.js";
 function Navbar() {
   const { user, profile } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [isDrawerAdUnfilled, setIsDrawerAdUnfilled] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const location = useLocation();
@@ -63,6 +65,10 @@ function Navbar() {
     haptics.selection();
     toggleTheme();
   };
+
+  const handleDrawerAdUnfilled = useCallback(() => {
+    setIsDrawerAdUnfilled(true);
+  }, []);
 
   return (
     <>
@@ -164,8 +170,8 @@ function Navbar() {
               transition={{ type: "spring", stiffness: 350, damping: 32 }}
               className="fixed top-0 right-0 bottom-0 z-50 flex w-76 max-w-[85vw] flex-col border-l border-zinc-900 bg-white shadow-[-4px_0px_0px_#18181b] dark:border-white dark:bg-[#090d16] dark:shadow-[-4px_0px_0px_#ffffff] lg:hidden"
             >
-              <div className="relative flex flex-col h-full justify-between">
-                <div>
+              <div className="relative flex h-full flex-col">
+                <div className="min-h-0 flex-1 overflow-y-auto">
                   {/* Drawer Header */}
                   <div className="flex items-center justify-between border-b border-zinc-900 bg-blue-600 px-5 py-4 text-white dark:border-white dark:bg-blue-950">
                     <div className="flex items-center gap-2">
@@ -231,6 +237,18 @@ function Navbar() {
                       </li>
                     </ul>
                   </nav>
+                  {!isDrawerAdUnfilled && (
+                    <section aria-label="Advertisement" className="mx-5 mb-5 mt-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+                      <span className="mb-2 block text-center text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+                        Advertisement
+                      </span>
+                      <AdSenseUnit
+                        slotId="1164626905"
+                        onUnfilled={handleDrawerAdUnfilled}
+                        className="flex min-h-[220px] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-zinc-300/70 bg-zinc-50/60 p-2 dark:border-zinc-800 dark:bg-zinc-900/40"
+                      />
+                    </section>
+                  )}
                 </div>
 
                 {/* Drawer Footer */}
