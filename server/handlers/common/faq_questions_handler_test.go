@@ -32,3 +32,15 @@ func TestFAQTitleValidation(t *testing.T) {
 		t.Fatal("faqTitle() accepted a title exceeding the maximum length")
 	}
 }
+
+func TestFAQTableNameAllowlist(t *testing.T) {
+	for _, table := range []string{"faq_question_cards", "faq_question_levels"} {
+		if got, ok := faqTableName(table); !ok || got != table {
+			t.Errorf("faqTableName(%q) = %q, %t; want allowlisted table", table, got, ok)
+		}
+	}
+
+	if got, ok := faqTableName("faq_question_cards; DROP TABLE users"); ok {
+		t.Errorf("faqTableName() accepted an unsupported table: %q", got)
+	}
+}

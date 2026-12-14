@@ -478,10 +478,28 @@ func (h *FAQQuestionsHandler) AdminDeleteLevel(c *gin.Context) {
 	h.adminDeleteEntity(c, "faq_question_levels", "level_id")
 }
 
+func faqTableName(table string) (string, bool) {
+	switch table {
+	case "faq_question_cards":
+		return "faq_question_cards", true
+	case "faq_question_levels":
+		return "faq_question_levels", true
+	default:
+		return "", false
+	}
+}
+
 func (h *FAQQuestionsHandler) adminUpdateTitle(c *gin.Context, table, param string) {
 	if !h.ready(c) {
 		return
 	}
+	validatedTable, ok := faqTableName(table)
+	if !ok {
+		log.Printf("FAQ: rejected unsupported table %q", table)
+		faqJSONError(c, http.StatusInternalServerError, "Invalid FAQ item type")
+		return
+	}
+	table = validatedTable
 	id, ok := faqID(c, param)
 	if !ok {
 		return
@@ -511,6 +529,13 @@ func (h *FAQQuestionsHandler) adminUpdateTitle(c *gin.Context, table, param stri
 }
 
 func (h *FAQQuestionsHandler) faqEntityNotFound(c *gin.Context, result sql.Result, table string, id int64) bool {
+	validatedTable, ok := faqTableName(table)
+	if !ok {
+		log.Printf("FAQ: rejected unsupported table %q", table)
+		faqJSONError(c, http.StatusInternalServerError, "Invalid FAQ item type")
+		return true
+	}
+	table = validatedTable
 	affected, err := result.RowsAffected()
 	if err != nil {
 		log.Printf("FAQ: failed to check updated %s: %v", table, err)
@@ -537,6 +562,13 @@ func (h *FAQQuestionsHandler) adminDeleteEntity(c *gin.Context, table, param str
 	if !h.ready(c) {
 		return
 	}
+	validatedTable, ok := faqTableName(table)
+	if !ok {
+		log.Printf("FAQ: rejected unsupported table %q", table)
+		faqJSONError(c, http.StatusInternalServerError, "Invalid FAQ item type")
+		return
+	}
+	table = validatedTable
 	id, ok := faqID(c, param)
 	if !ok {
 		return

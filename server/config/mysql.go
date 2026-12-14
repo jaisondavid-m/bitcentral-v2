@@ -390,28 +390,39 @@ func createAllowedEmailsTable(db *sql.DB) {
 	log.Println("✅ allowed_emails table ready")
 }
 
-// ✅ Create table with dynamic name
+// Create the token table after validating its configured name.
 func createTokenTable(db *sql.DB) {
-	table := os.Getenv("MYSQL_TOKEN_TABLE")
-	if table == "" {
-		table = "ps_tokens"
+	table, err := configuredTokenTableName()
+	if err != nil {
+		log.Fatalf("❌ Invalid token table configuration: %v", err)
 	}
 
-	query := fmt.Sprintf(`
-	CREATE TABLE IF NOT EXISTS %s (
+	query := `
+	CREATE TABLE IF NOT EXISTS ps_tokens (
 		token_key VARCHAR(100) PRIMARY KEY,
 		token VARCHAR(2048),
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 		updated_by VARCHAR(255)
 	) ENGINE=InnoDB;
-	`, table)
+	`
 
-	_, err := db.Exec(query)
+	_, err = db.Exec(query)
 	if err != nil {
 		log.Fatalf("❌ Failed to create table: %v", err)
 	}
 
 	log.Printf("✅ %s table ready\n", table)
+}
+
+func configuredTokenTableName() (string, error) {
+	table := os.Getenv("MYSQL_TOKEN_TABLE")
+	if table == "" {
+		return "ps_tokens", nil
+	}
+	if table != "ps_tokens" {
+		return "", fmt.Errorf("MYSQL_TOKEN_TABLE must be %q", "ps_tokens")
+	}
+	return table, nil
 }
 
 func createUsersTable(db *sql.DB) {
