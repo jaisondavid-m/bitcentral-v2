@@ -88,7 +88,7 @@ export default function PCDP() {
               href="https://play.google.com/store/apps/details?id=com.ps_student"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-3 rounded-xl border border-zinc-900 bg-white px-6 py-3.5 text-sm font-black text-zinc-900 shadow-[3px_3px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-[#111827] dark:text-white dark:shadow-[3px_3px_0px_#ffffff] transition-all cursor-pointer"
+              className="flex items-center justify-center gap-3 rounded-xl border border-zinc-900 bg-white px-6 py-3.5 text-sm font-black text-zinc-900 shadow-[3px_3px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-[#111827] dark:text-white dark:shadow-[3px_3px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-slate-800"
             >
               <FaGoogle size={20} className="text-blue-600" />
               <span>Install from Google Play</span>
@@ -98,7 +98,7 @@ export default function PCDP() {
               href="https://apps.apple.com/in/app/pcdp-app/id6742381503"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-3 rounded-xl border border-zinc-900 bg-white px-6 py-3.5 text-sm font-black text-zinc-900 shadow-[3px_3px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-[#111827] dark:text-white dark:shadow-[3px_3px_0px_#ffffff] transition-all cursor-pointer"
+              className="flex items-center justify-center gap-3 rounded-xl border border-zinc-900 bg-white px-6 py-3.5 text-sm font-black text-zinc-900 shadow-[3px_3px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-[#111827] dark:text-white dark:shadow-[3px_3px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-slate-800"
             >
               <FaApple size={22} />
               <span>Install from App Store</span>

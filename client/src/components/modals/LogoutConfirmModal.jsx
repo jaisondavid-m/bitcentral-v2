@@ -69,7 +69,7 @@ export default function LogoutConfirmModal({ open, onClose, onConfirm, isLoading
             type="button"
             onClick={handleCancel}
             disabled={isLoading}
-            className="flex-1 rounded-xl border border-zinc-900 bg-white py-2.5 sm:py-3 text-xs sm:text-sm font-black text-zinc-800 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-40 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer"
+            className="flex-1 rounded-xl border border-zinc-900 bg-white py-2.5 sm:py-3 text-xs sm:text-sm font-black text-zinc-800 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-40 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700"
           >
             Cancel
           </button>

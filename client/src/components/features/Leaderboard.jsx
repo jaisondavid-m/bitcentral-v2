@@ -201,7 +201,7 @@ export default function Leaderboard({ onClose }) {
                     <button
                         type="button"
                         onClick={() => setShowFilters((v) => !v)}
-                        className="inline-flex items-center gap-2 rounded-xl border border-zinc-900 bg-white px-3 py-2 text-sm font-bold text-blue-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-blue-300 dark:shadow-[2px_2px_0px_#ffffff] lg:hidden cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-xl border border-zinc-900 bg-white px-3 py-2 text-sm font-bold text-blue-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-blue-300 dark:shadow-[2px_2px_0px_#ffffff] lg:hidden cursor-pointer dark:hover:bg-zinc-700"
                     >
                         <Filter className="h-4 w-4" />
                         Filters
@@ -210,7 +210,7 @@ export default function Leaderboard({ onClose }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-900 bg-white text-zinc-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:text-blue-700 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] cursor-pointer"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-900 bg-white text-zinc-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:text-blue-700 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:hover:text-blue-300 dark:shadow-[2px_2px_0px_#ffffff] cursor-pointer dark:hover:bg-zinc-700"
                             aria-label="Close leaderboard"
                         >
                             <X className="h-4 w-4" />
@@ -234,7 +234,7 @@ export default function Leaderboard({ onClose }) {
                                         onClick={() => setDraftYear(y === draftYear ? "" : y)}
                                         className={`rounded-lg px-3 py-2 text-sm font-black transition-all cursor-pointer ${active
                                             ? "bg-blue-600 text-white border border-zinc-900 dark:border-white shadow-[2px_2px_0px_#18181b] dark:shadow-[2px_2px_0px_#ffffff]"
-                                            : "border border-zinc-900 bg-white text-zinc-800 hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200"
+                                            : "border border-zinc-900 bg-white text-zinc-800 hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                             }`}
                                     >
                                         Year {y}
@@ -305,7 +305,7 @@ export default function Leaderboard({ onClose }) {
                             </button>
                             <button
                                 onClick={handleReset}
-                                className="w-full rounded-xl border border-zinc-900 bg-white px-4 py-2.5 text-sm font-bold text-zinc-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer"
+                                className="w-full rounded-xl border border-zinc-900 bg-white px-4 py-2.5 text-sm font-bold text-zinc-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700"
                             >
                                 Reset
                             </button>

@@ -240,7 +240,7 @@ export default function AdminAnalyticsSection() {
             {/* Clean Screenshot Mode Toggle */}
             <button
               onClick={() => setCleanView((v) => !v)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-900 bg-zinc-100 text-zinc-800 shadow-[1.5px_1.5px_0px_#18181b] hover:bg-zinc-200 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[1.5px_1.5px_0px_#ffffff]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-900 bg-zinc-100 text-zinc-800 shadow-[1.5px_1.5px_0px_#18181b] hover:bg-zinc-200 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[1.5px_1.5px_0px_#ffffff] dark:hover:bg-zinc-700"
               title={cleanView ? "Exit Clean Screenshot Mode" : "Clean Screenshot Mode (Perfect for LinkedIn)"}
             >
               {cleanView ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -250,7 +250,7 @@ export default function AdminAnalyticsSection() {
             <button
               onClick={() => fetchAnalytics(timeframe)}
               disabled={loading}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-900 bg-zinc-100 text-zinc-800 shadow-[1.5px_1.5px_0px_#18181b] hover:bg-zinc-200 disabled:opacity-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[1.5px_1.5px_0px_#ffffff]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-900 bg-zinc-100 text-zinc-800 shadow-[1.5px_1.5px_0px_#18181b] hover:bg-zinc-200 disabled:opacity-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[1.5px_1.5px_0px_#ffffff] dark:hover:bg-zinc-700"
               title="Refresh Analytics"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />

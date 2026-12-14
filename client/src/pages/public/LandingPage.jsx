@@ -61,7 +61,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 to="/guides"
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-900 bg-white px-5 py-3 text-sm font-black text-zinc-900 shadow-[2.5px_2.5px_0px_#18181b] hover:bg-zinc-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[2.5px_2.5px_0px_#ffffff] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-900 bg-white px-5 py-3 text-sm font-black text-zinc-900 shadow-[2.5px_2.5px_0px_#18181b] hover:bg-zinc-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[2.5px_2.5px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 Explore Public Guides
@@ -102,7 +102,7 @@ export default function LandingPage() {
               Public BIT Sathy Student Guides
             </h2>
           </div>
-          <Link to="/guides" className="inline-flex items-center gap-1.5 text-sm font-black text-blue-600 hover:text-blue-700 dark:text-blue-400">
+          <Link to="/guides" className="inline-flex items-center gap-1.5 text-sm font-black text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
             View All 10 Guides
             <ArrowRight className="h-4 w-4" />
           </Link>
@@ -124,7 +124,7 @@ export default function LandingPage() {
                   {guide.shortDescription}
                 </p>
               </div>
-              <Link to={`/guides/${guide.slug}`} className="mt-4 inline-flex items-center gap-1 text-xs font-black text-blue-600 hover:text-blue-700 dark:text-blue-400">
+              <Link to={`/guides/${guide.slug}`} className="mt-4 inline-flex items-center gap-1 text-xs font-black text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
                 Read Guide <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </article>
@@ -234,7 +234,7 @@ export default function LandingPage() {
               Core Platform Capabilities
             </h2>
           </div>
-          <Link to="/features" className="inline-flex items-center gap-2 text-sm font-black text-blue-600 hover:text-blue-700 dark:text-blue-400">
+          <Link to="/features" className="inline-flex items-center gap-2 text-sm font-black text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
             Explore all features
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>

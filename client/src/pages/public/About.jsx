@@ -83,13 +83,13 @@ export default function About() {
             </a>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/developer" className="rounded-xl border border-zinc-900 bg-white px-5 py-2.5 text-xs sm:text-sm font-black text-zinc-900 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer">
+            <Link to="/developer" className="rounded-xl border border-zinc-900 bg-white px-5 py-2.5 text-xs sm:text-sm font-black text-zinc-900 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700">
               Developer details
             </Link>
             <Link to="/features" className="rounded-xl border border-zinc-900 bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-[2px_2px_0px_#18181b] hover:bg-blue-700 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer">
               View features
             </Link>
-            <Link to="/faq" className="rounded-xl border border-zinc-900 bg-white px-5 py-2.5 text-xs sm:text-sm font-black text-zinc-900 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer">
+            <Link to="/faq" className="rounded-xl border border-zinc-900 bg-white px-5 py-2.5 text-xs sm:text-sm font-black text-zinc-900 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700">
               Read FAQ
             </Link>
           </div>

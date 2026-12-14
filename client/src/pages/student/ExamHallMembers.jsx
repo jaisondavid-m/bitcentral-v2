@@ -174,7 +174,7 @@ const ExamHallMembers = () => {
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900 bg-white px-3 py-1.5 text-xs font-black text-blue-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 cursor-pointer dark:border-white dark:bg-zinc-800 dark:text-blue-300 dark:shadow-[2px_2px_0px_#ffffff] transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900 bg-white px-3 py-1.5 text-xs font-black text-blue-700 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 cursor-pointer dark:border-white dark:bg-zinc-800 dark:text-blue-300 dark:shadow-[2px_2px_0px_#ffffff] transition-all dark:hover:bg-zinc-700"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Back to Schedule</span>
@@ -301,7 +301,7 @@ const ExamHallMembers = () => {
                             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black transition-all cursor-pointer border border-zinc-900 dark:border-white shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-[1.5px_1.5px_0px_#ffffff] ${
                               isSelected
                                 ? "bg-blue-600 text-white"
-                                : "bg-blue-50/70 text-blue-900 hover:bg-blue-100 dark:bg-zinc-800 dark:text-blue-300"
+                                : "bg-blue-50/70 text-blue-900 hover:bg-blue-100 dark:bg-zinc-800 dark:text-blue-300 dark:hover:bg-zinc-700"
                             }`}
                           >
                             <BookOpen className="h-3 w-3" />
@@ -353,7 +353,7 @@ const ExamHallMembers = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedCourseFilter("ALL")}
-                      className="rounded-xl border border-zinc-900 px-3 py-2 text-xs font-black transition-all cursor-pointer bg-white text-zinc-800 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] shrink-0"
+                      className="rounded-xl border border-zinc-900 px-3 py-2 text-xs font-black transition-all cursor-pointer bg-white text-zinc-800 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] shrink-0 dark:hover:bg-zinc-700"
                     >
                       Show All ({hallData.total_students})
                     </button>
@@ -464,7 +464,7 @@ const ExamHallMembers = () => {
                       setSearchQuery("");
                       setSelectedCourseFilter("ALL");
                     }}
-                    className="mt-1 rounded-xl bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-100 cursor-pointer dark:bg-blue-900/30 dark:text-blue-300"
+                    className="mt-1 rounded-xl bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-100 cursor-pointer dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50"
                   >
                     Reset Filters
                   </button>

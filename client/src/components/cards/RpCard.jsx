@@ -495,7 +495,7 @@ export default function RpCard({ student }) {
                       text-[12px] font-black text-zinc-900 dark:text-white shadow-[1px_1px_0px_#18181b] dark:shadow-[1px_1px_0px_#ffffff]
                       transition-all hover:bg-blue-50/50
                       disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none
-                    "
+                     dark:hover:bg-zinc-700"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     <span>Prev</span>
@@ -514,7 +514,7 @@ export default function RpCard({ student }) {
                       text-[12px] font-black text-zinc-900 dark:text-white shadow-[1px_1px_0px_#18181b] dark:shadow-[1px_1px_0px_#ffffff]
                       transition-all hover:bg-blue-50/50
                       disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none
-                    "
+                     dark:hover:bg-zinc-700"
                   >
                     <span>Next</span>
                     <ChevronRight className="h-4 w-4" />

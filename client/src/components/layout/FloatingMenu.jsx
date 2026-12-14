@@ -216,7 +216,7 @@ export default function FloatingMenu() {
 
                 <div className="w-12 flex items-center justify-center shrink-0">
                   <button
-                    className="relative flex items-center justify-center h-10 w-10 rounded-lg border border-zinc-900 bg-white shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#18181b] active:translate-x-0.5 active:translate-y-0.5 dark:border-zinc-100 dark:bg-zinc-800 dark:shadow-[2px_2px_0px_#fafafa] dark:hover:shadow-[3px_3px_0px_#fafafa] transition-all cursor-pointer"
+                    className="relative flex items-center justify-center h-10 w-10 rounded-lg border border-zinc-900 bg-white shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#18181b] active:translate-x-0.5 active:translate-y-0.5 dark:border-zinc-100 dark:bg-zinc-800 dark:shadow-[2px_2px_0px_#fafafa] dark:hover:shadow-[3px_3px_0px_#fafafa] transition-all cursor-pointer dark:hover:bg-zinc-700"
                     aria-label="Admin Feedback"
                   >
                     <BiSupport className="h-5 w-5 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform" />
@@ -244,7 +244,7 @@ export default function FloatingMenu() {
 
                 <div className="w-12 flex items-center justify-center shrink-0">
                   <button
-                    className="flex items-center justify-center h-10 w-10 rounded-lg border border-zinc-900 bg-white shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#18181b] active:translate-x-0.5 active:translate-y-0.5 dark:border-zinc-100 dark:bg-zinc-800 dark:shadow-[2px_2px_0px_#fafafa] dark:hover:shadow-[3px_3px_0px_#fafafa] transition-all cursor-pointer"
+                    className="flex items-center justify-center h-10 w-10 rounded-lg border border-zinc-900 bg-white shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#18181b] active:translate-x-0.5 active:translate-y-0.5 dark:border-zinc-100 dark:bg-zinc-800 dark:shadow-[2px_2px_0px_#fafafa] dark:hover:shadow-[3px_3px_0px_#fafafa] transition-all cursor-pointer dark:hover:bg-zinc-700"
                     aria-label="Go to Home"
                   >
                     <Home className="h-5 w-5 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform" />

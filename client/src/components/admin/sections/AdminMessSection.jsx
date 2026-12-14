@@ -402,7 +402,7 @@ export default function AdminMessSection() {
             className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-black transition-all cursor-pointer ${
               activeSubTab === "menu"
                 ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-                : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
+                : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
             }`}
           >
             <Database className="h-4 w-4" />
@@ -414,7 +414,7 @@ export default function AdminMessSection() {
             className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-black transition-all cursor-pointer ${
               activeSubTab === "closures"
                 ? "border-rose-600 text-rose-600 dark:border-rose-400 dark:text-rose-400"
-                : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
+                : "border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
             }`}
           >
             <AlertTriangle className="h-4 w-4" />

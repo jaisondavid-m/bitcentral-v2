@@ -62,7 +62,7 @@ export default function GuidesIndex() {
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-black transition-all cursor-pointer ${
                     selectedCategory === cat
                       ? "border border-zinc-900 bg-blue-600 text-white shadow-[1.5px_1.5px_0px_#18181b] dark:border-white dark:shadow-[1.5px_1.5px_0px_#ffffff]"
-                      : "border border-zinc-900 bg-white text-zinc-800 shadow-[1px_1px_0px_#18181b] hover:bg-zinc-100 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[1px_1px_0px_#ffffff]"
+                      : "border border-zinc-900 bg-white text-zinc-800 shadow-[1px_1px_0px_#18181b] hover:bg-zinc-100 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[1px_1px_0px_#ffffff] dark:hover:bg-zinc-700"
                   }`}
                 >
                   {cat}
@@ -128,7 +128,7 @@ export default function GuidesIndex() {
                   <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Updated {guide.lastUpdated}</span>
                   <Link
                     to={`/guides/${guide.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-black text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                    className="inline-flex items-center gap-1 text-xs font-black text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                   >
                     Read Guide
                     <ArrowRight className="h-3.5 w-3.5" />

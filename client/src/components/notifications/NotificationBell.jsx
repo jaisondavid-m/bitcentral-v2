@@ -261,7 +261,7 @@ export default function NotificationBell({ className = "" }) {
                     type="button"
                     onClick={() => fetchNotifs(false)}
                     disabled={loading}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300 transition-colors disabled:opacity-50"
                     title="Refresh notifications"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-blue-500" : ""}`} />

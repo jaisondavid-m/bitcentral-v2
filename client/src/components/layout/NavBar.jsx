@@ -192,7 +192,7 @@ function Navbar() {
                       <li>
                         <button
                           onClick={toggleTheme}
-                          className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-zinc-900 bg-zinc-50 px-3.5 py-2.5 text-xs font-bold text-zinc-900 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-100 dark:shadow-[2px_2px_0px_#ffffff] transition-all"
+                          className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-zinc-900 bg-zinc-50 px-3.5 py-2.5 text-xs font-bold text-zinc-900 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 dark:border-white dark:bg-zinc-800 dark:text-zinc-100 dark:shadow-[2px_2px_0px_#ffffff] transition-all dark:hover:bg-zinc-700"
                         >
                           <span className="inline-flex items-center gap-2">
                             {theme === "dark" ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-blue-600" />}

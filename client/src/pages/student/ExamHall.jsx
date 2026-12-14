@@ -197,7 +197,7 @@ function ExamCard({ session: s, searchedRegNo }) {
                   `/exam-hall/members?hall=${encodeURIComponent(s.hall_no)}&date=${encodeURIComponent(s.date)}&session=${encodeURIComponent(s.session || "")}&time=${encodeURIComponent(s.time || "")}${searchedRegNo ? `&student=${encodeURIComponent(searchedRegNo)}` : ""}`
                 );
               }}
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-900 bg-blue-50 px-2 py-0.5 text-[10px] font-black text-blue-700 shadow-[1px_1px_0px_#18181b] hover:bg-blue-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-blue-300 dark:shadow-[1px_1px_0px_#ffffff] transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-900 bg-blue-50 px-2 py-0.5 text-[10px] font-black text-blue-700 shadow-[1px_1px_0px_#18181b] hover:bg-blue-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-800 dark:text-blue-300 dark:shadow-[1px_1px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700"
               title={`View all students seated in ${s.hall_no}`}
             >
               <Users className="h-2.5 w-2.5" />
@@ -386,7 +386,7 @@ const ExamHall = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => navigate("/exam-hall")}
-                  className="rounded-xl border border-zinc-900 bg-white px-3.5 py-1.5 text-xs font-black text-blue-600 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 cursor-pointer dark:border-white dark:bg-zinc-800 dark:text-blue-400 dark:shadow-[2px_2px_0px_#ffffff] transition-all shrink-0"
+                  className="rounded-xl border border-zinc-900 bg-white px-3.5 py-1.5 text-xs font-black text-blue-600 shadow-[2px_2px_0px_#18181b] hover:bg-blue-50 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 cursor-pointer dark:border-white dark:bg-zinc-800 dark:text-blue-400 dark:shadow-[2px_2px_0px_#ffffff] transition-all shrink-0 dark:hover:bg-zinc-700"
                 >
                   ← Auto Search
                 </button>

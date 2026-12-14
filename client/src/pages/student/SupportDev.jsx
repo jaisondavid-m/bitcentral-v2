@@ -464,7 +464,7 @@ export default function SupportDev() {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-900 bg-white px-3.5 py-1 text-xs font-black text-zinc-800 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer w-fit"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-900 bg-white px-3.5 py-1 text-xs font-black text-zinc-800 shadow-[2px_2px_0px_#18181b] hover:bg-zinc-100 dark:border-white dark:bg-zinc-800 dark:text-zinc-200 dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer w-fit dark:hover:bg-zinc-700"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Home</span>

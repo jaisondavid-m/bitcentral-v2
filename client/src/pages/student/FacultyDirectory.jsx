@@ -98,7 +98,7 @@ function SearchableDeptDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-900 bg-white px-4 py-3 text-left text-sm font-black text-zinc-900 shadow-[2px_2px_0px_#18181b] transition-all hover:bg-blue-50/50 dark:border-white dark:bg-[#111827] dark:text-white dark:shadow-[2px_2px_0px_#ffffff] cursor-pointer"
+        className="flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-900 bg-white px-4 py-3 text-left text-sm font-black text-zinc-900 shadow-[2px_2px_0px_#18181b] transition-all hover:bg-blue-50/50 dark:border-white dark:bg-[#111827] dark:text-white dark:shadow-[2px_2px_0px_#ffffff] cursor-pointer dark:hover:bg-slate-800"
       >
         <div className="flex items-center gap-2.5 truncate">
           <Building2 className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
@@ -537,7 +537,7 @@ export default function FacultyDirectory() {
                     setPage((p) => Math.max(1, p - 1));
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="flex items-center justify-center rounded-lg border border-zinc-900 bg-white p-2 text-zinc-900 shadow-[1px_1px_0px_#18181b] hover:bg-blue-50/50 disabled:opacity-40 disabled:hover:bg-white dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[1px_1px_0px_#ffffff] transition-all cursor-pointer"
+                  className="flex items-center justify-center rounded-lg border border-zinc-900 bg-white p-2 text-zinc-900 shadow-[1px_1px_0px_#18181b] hover:bg-blue-50/50 disabled:opacity-40 disabled:hover:bg-white dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[1px_1px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700"
                   title="Previous Page"
                 >
                   <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -563,7 +563,7 @@ export default function FacultyDirectory() {
                       className={`h-8 min-w-[32px] rounded-lg text-xs font-black sm:h-10 sm:min-w-[40px] sm:text-sm transition-all cursor-pointer ${
                         page === pNum
                           ? "bg-blue-600 text-white border border-zinc-900 shadow-[2px_2px_0px_#18181b] dark:border-white dark:shadow-[2px_2px_0px_#ffffff]"
-                          : "border border-zinc-900 bg-white text-zinc-900 shadow-[1px_1px_0px_#18181b] hover:bg-blue-50/50 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[1px_1px_0px_#ffffff]"
+                          : "border border-zinc-900 bg-white text-zinc-900 shadow-[1px_1px_0px_#18181b] hover:bg-blue-50/50 dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[1px_1px_0px_#ffffff] dark:hover:bg-zinc-700"
                       }`}
                     >
                       {pNum}
@@ -578,7 +578,7 @@ export default function FacultyDirectory() {
                     setPage((p) => Math.min(totalPages, p + 1));
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="flex items-center justify-center rounded-lg border border-zinc-900 bg-white p-2 text-zinc-900 shadow-[1px_1px_0px_#18181b] hover:bg-blue-50/50 disabled:opacity-40 disabled:hover:bg-white dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[1px_1px_0px_#ffffff] transition-all cursor-pointer"
+                  className="flex items-center justify-center rounded-lg border border-zinc-900 bg-white p-2 text-zinc-900 shadow-[1px_1px_0px_#18181b] hover:bg-blue-50/50 disabled:opacity-40 disabled:hover:bg-white dark:border-white dark:bg-zinc-800 dark:text-white dark:shadow-[1px_1px_0px_#ffffff] transition-all cursor-pointer dark:hover:bg-zinc-700"
                   title="Next Page"
                 >
                   <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />

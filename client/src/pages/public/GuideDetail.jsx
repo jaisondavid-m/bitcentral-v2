@@ -302,7 +302,7 @@ export default function GuideDetail() {
               <ul className="space-y-2 text-xs font-semibold">
                 {GUIDES_DATA.map((g) => (
                   <li key={g.slug}>
-                    <Link to={`/guides/${g.slug}`} className={`hover:text-blue-600 block py-1 truncate ${g.slug === guide.slug ? "font-black text-blue-600 dark:text-blue-400" : "text-zinc-700 dark:text-zinc-300"}`}>
+                    <Link to={`/guides/${g.slug}`} className={`hover:text-blue-600 dark:hover:text-blue-300 block py-1 truncate ${g.slug === guide.slug ? "font-black text-blue-600 dark:text-blue-400" : "text-zinc-700 dark:text-zinc-300"}`}>
                       • {g.title}
                     </Link>
                   </li>
@@ -325,7 +325,7 @@ export default function GuideDetail() {
                   </Link>
                 </h3>
                 <p className="mt-2 text-xs font-semibold text-zinc-600 line-clamp-2 dark:text-zinc-400">{rg.shortDescription}</p>
-                <Link to={`/guides/${rg.slug}`} className="mt-3 inline-flex items-center gap-1 text-xs font-black text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                <Link to={`/guides/${rg.slug}`} className="mt-3 inline-flex items-center gap-1 text-xs font-black text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
                   Read Guide <ArrowRight className="h-3 w-3" />
                 </Link>
               </article>

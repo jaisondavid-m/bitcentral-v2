@@ -375,7 +375,7 @@ export default function AdminFeedbackPage() {
                     key={i}
                     onClick={() => handleSendReply(qr)}
                     disabled={sending}
-                    className="rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 px-3 py-1 text-[11px] text-slate-700 font-medium whitespace-nowrap dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-blue-950/60 dark:hover:border-blue-500 dark:border-slate-700 transition-all cursor-pointer"
+                    className="rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 px-3 py-1 text-[11px] text-slate-700 font-medium whitespace-nowrap dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-blue-950/60 dark:hover:text-blue-300 dark:hover:border-blue-500 dark:border-slate-700 transition-all cursor-pointer"
                   >
                     {qr}
                   </button>

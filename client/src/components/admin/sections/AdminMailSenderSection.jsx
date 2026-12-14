@@ -965,7 +965,7 @@ export default function AdminMailSender() {
                   <button
                     type="button"
                     onClick={handleSelectAllOnPage}
-                    className="text-teal-600 hover:text-teal-700 dark:text-teal-400 font-bold hover:underline cursor-pointer"
+                    className="text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 font-bold hover:underline cursor-pointer"
                   >
                     + Select Page ({users.length})
                   </button>
@@ -973,7 +973,7 @@ export default function AdminMailSender() {
                   <button
                     type="button"
                     onClick={handleDeselectAllOnPage}
-                    className="text-slate-500 hover:text-slate-700 dark:text-slate-400 hover:underline cursor-pointer"
+                    className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:underline cursor-pointer"
                   >
                     Deselect Page
                   </button>
@@ -983,7 +983,7 @@ export default function AdminMailSender() {
                   <button
                     type="button"
                     onClick={handleClearAllRecipients}
-                    className="text-rose-600 hover:text-rose-700 dark:text-rose-400 font-medium hover:underline cursor-pointer"
+                    className="text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-medium hover:underline cursor-pointer"
                   >
                     Clear Selected ({recipientCount})
                   </button>
@@ -1079,7 +1079,7 @@ export default function AdminMailSender() {
                       type="button"
                       onClick={() => setUserPage((p) => Math.max(1, p - 1))}
                       disabled={userPage <= 1 || loadingUsers}
-                      className="p-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 cursor-pointer"
+                      className="p-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 cursor-pointer dark:hover:bg-slate-700"
                       title="Previous Page"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
@@ -1088,7 +1088,7 @@ export default function AdminMailSender() {
                       type="button"
                       onClick={() => setUserPage((p) => Math.min(userTotalPages, p + 1))}
                       disabled={userPage >= userTotalPages || loadingUsers}
-                      className="p-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 cursor-pointer"
+                      className="p-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 cursor-pointer dark:hover:bg-slate-700"
                       title="Next Page"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -1236,7 +1236,7 @@ export default function AdminMailSender() {
                       className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                         !previewMode
                           ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-900 dark:text-white"
-                          : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                          : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                       }`}
                     >
                       ✏️ Edit
@@ -1247,7 +1247,7 @@ export default function AdminMailSender() {
                       className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                         previewMode
                           ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-900 dark:text-white"
-                          : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                          : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                       }`}
                     >
                       <Eye className="inline h-3 w-3 mr-1" />
@@ -1431,7 +1431,7 @@ export default function AdminMailSender() {
                   type="button"
                   onClick={() => fetchQueues(queuePage, true)}
                   disabled={loadingQueues}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-2xs dark:hover:bg-slate-700"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loadingQueues ? "animate-spin" : ""}`} />
                   <span>Refresh</span>
@@ -1522,7 +1522,7 @@ export default function AdminMailSender() {
                           <button
                             type="button"
                             onClick={() => handleToggleExpandBatch(batch.batch_id)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-2xs"
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-2xs dark:hover:bg-slate-700"
                           >
                             <span>{isExpanded ? "Hide Details" : "View Recipients"}</span>
                             {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -1720,7 +1720,7 @@ export default function AdminMailSender() {
                 type="button"
                 onClick={() => fetchHistory(historyPage)}
                 disabled={loadingHistory}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer dark:hover:bg-slate-700"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loadingHistory ? "animate-spin" : ""}`} />
                 <span>Refresh Logs</span>
@@ -1774,7 +1774,7 @@ export default function AdminMailSender() {
                           <button
                             type="button"
                             onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer dark:hover:bg-slate-700"
                           >
                             <span>{isExpanded ? "Hide Details" : "View Details"}</span>
                             {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -1902,7 +1902,7 @@ export default function AdminMailSender() {
                 <button
                   type="button"
                   onClick={() => setIsTestModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer dark:hover:bg-slate-700"
                 >
                   Close
                 </button>
@@ -2018,7 +2018,7 @@ export default function AdminMailSender() {
                 type="button"
                 disabled={sending}
                 onClick={() => setIsConfirmModalOpen(false)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer disabled:opacity-50"
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer disabled:opacity-50 dark:hover:bg-slate-700"
               >
                 {sendResult ? "Done" : "Cancel"}
               </button>
