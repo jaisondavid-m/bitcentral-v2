@@ -63,6 +63,7 @@ export default function FAQQuestions() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const bulkUploadInputRef = useRef(null);
+  const questionFormRef = useRef(null);
 
   const loadPage = useCallback(async () => {
     setError("");
@@ -220,10 +221,14 @@ export default function FAQQuestions() {
     event.preventDefault();
     if (!selectedLevel || !questionDraft.trim()) return;
     await mutate(
-      () => submitFAQQuestion(selectedLevel.id, questionDraft.trim()),
+      () => submitFAQQuestion(selectedLevel.id, questionDraft),
       "Your question was submitted for admin approval.",
       () => setQuestionDraft("")
     );
+  };
+
+  const handleScrollToQuestionForm = () => {
+    questionFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleBulkUpload = async (event) => {
@@ -245,8 +250,8 @@ export default function FAQQuestions() {
     };
 
     if (bulkUploadMode === "paste") {
-      const text = bulkPasteText.trim();
-      if (!text) {
+      const text = bulkPasteText;
+      if (!text.trim()) {
         setError("Paste at least one question.");
         return;
       }
@@ -360,14 +365,19 @@ export default function FAQQuestions() {
                     <p className="text-xs font-bold uppercase tracking-wide text-zinc-500">{selectedCard?.title}</p>
                     <h2 className="mt-1 text-xl font-black">{selectedLevel.title}</h2>
                   </div>
-                  {isAdmin && (
-                    <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className={buttonClass} onClick={handleScrollToQuestionForm}>
+                      <Send className="h-4 w-4" /> Add your question
+                    </button>
+                    {isAdmin && (
                       <button type="button" className={quietButtonClass} onClick={() => handleRenameLevel(selectedLevel)} disabled={working}>Rename</button>
+                    )}
+                    {isAdmin && (
                       <button type="button" className={`${quietButtonClass} text-rose-700 dark:text-rose-300`} onClick={() => handleDeleteLevel(selectedLevel)} disabled={working}>
                         <Trash2 className="h-4 w-4" /> Delete level
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
 
                 {isAdmin && (
@@ -480,7 +490,7 @@ export default function FAQQuestions() {
                   )}
                 </div>
 
-                <form onSubmit={handleSubmitQuestion} className="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+                <form ref={questionFormRef} onSubmit={handleSubmitQuestion} className="mt-5 scroll-mt-24 border-t border-zinc-200 pt-5 dark:border-zinc-800">
                   <label htmlFor="faq-question" className="text-sm font-bold">Submit a question for review</label>
                   <textarea
                     id="faq-question"

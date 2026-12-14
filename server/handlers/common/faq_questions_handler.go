@@ -118,8 +118,7 @@ func faqTitle(value string) (string, error) {
 }
 
 func faqQuestionText(value string) (string, error) {
-	value = strings.TrimSpace(value)
-	if value == "" || utf8.RuneCountInString(value) > maxFAQTextLength {
+	if strings.TrimSpace(value) == "" || utf8.RuneCountInString(value) > maxFAQTextLength {
 		return "", errors.New("question must be between 1 and 5000 characters")
 	}
 	return value, nil
@@ -139,7 +138,6 @@ func parseFAQQuestionUpload(reader io.Reader, extension string) ([]string, error
 func parseFAQQuestionCSV(reader io.Reader) ([]string, error) {
 	csvReader := csv.NewReader(reader)
 	csvReader.FieldsPerRecord = -1
-	csvReader.TrimLeadingSpace = true
 
 	header, err := csvReader.Read()
 	if err != nil {
@@ -235,12 +233,14 @@ func parseFAQQuestionPaste(text string) ([]string, error) {
 	if len([]byte(text)) > maxFAQBulkUploadBytes {
 		return nil, errors.New("pasted questions must be 5 MB or smaller")
 	}
-	content := strings.TrimSpace(text)
-	if content == "" {
+	content := strings.ReplaceAll(text, "\r\n", "\n")
+	content = strings.ReplaceAll(content, "\r", "\n")
+	trimmedContent := strings.TrimSpace(content)
+	if trimmedContent == "" {
 		return nil, errors.New("paste at least one question")
 	}
-	if strings.HasPrefix(content, "[") && strings.HasSuffix(content, "]") {
-		return parseFAQQuestionJSON(strings.NewReader(content))
+	if strings.HasPrefix(trimmedContent, "[") && strings.HasSuffix(trimmedContent, "]") {
+		return parseFAQQuestionJSON(strings.NewReader(trimmedContent))
 	}
 
 	lines := strings.Split(content, "\n")

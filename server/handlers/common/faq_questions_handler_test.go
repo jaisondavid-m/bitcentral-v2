@@ -7,8 +7,9 @@ import (
 )
 
 func TestFAQQuestionTextValidation(t *testing.T) {
-	if got, err := faqQuestionText("  How do I register?  "); err != nil || got != "How do I register?" {
-		t.Fatalf("faqQuestionText() = %q, %v; want trimmed question", got, err)
+	formattedQuestion := "  How do I register?\n    Follow-up details.  "
+	if got, err := faqQuestionText(formattedQuestion); err != nil || got != formattedQuestion {
+		t.Fatalf("faqQuestionText() = %q, %v; want original formatting preserved", got, err)
 	}
 
 	if _, err := faqQuestionText(" \n "); err == nil {
@@ -29,8 +30,16 @@ func TestParseFAQQuestionCSV(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseFAQQuestionUpload() error = %v", err)
 	}
-	if len(questions) != 2 || questions[0] != "First question?" || questions[1] != "Second question?" {
-		t.Fatalf("parseFAQQuestionUpload() = %#v; want two trimmed questions", questions)
+	if len(questions) != 2 || questions[0] != "  First question?" || questions[1] != "Second question?" {
+		t.Fatalf("parseFAQQuestionUpload() = %#v; want original spacing preserved", questions)
+	}
+
+	multilineQuestions, err := parseFAQQuestionUpload(strings.NewReader("question_text\r\n\"First line?\r\n  Second line?\"\r\n"), ".csv")
+	if err != nil {
+		t.Fatalf("parseFAQQuestionUpload() multiline error = %v", err)
+	}
+	if len(multilineQuestions) != 1 || multilineQuestions[0] != "First line?\n  Second line?" {
+		t.Fatalf("parseFAQQuestionUpload() multiline = %#v; want line break and indentation preserved", multilineQuestions)
 	}
 
 	if _, err := parseFAQQuestionUpload(strings.NewReader("question,source\nA question,unit 1\n"), ".csv"); err == nil {
@@ -42,16 +51,25 @@ func TestParseFAQQuestionCSV(t *testing.T) {
 }
 
 func TestParseFAQQuestionJSON(t *testing.T) {
-	for _, input := range []string{
-		`[" First question? ", "Second question?"]`,
-		`[{"question_text":" First question? "},{"question_text":"Second question?"}]`,
+	for _, testCase := range []struct {
+		input string
+		want  []string
+	}{
+		{`[" First question? ", "Second question?"]`, []string{" First question? ", "Second question?"}},
+		{`[{"question_text":" First question? "},{"question_text":"Second question?"}]`, []string{" First question? ", "Second question?"}},
+		{`["First line?\n  Second line?"]`, []string{"First line?\n  Second line?"}},
 	} {
-		questions, err := parseFAQQuestionUpload(strings.NewReader(input), ".json")
+		questions, err := parseFAQQuestionUpload(strings.NewReader(testCase.input), ".json")
 		if err != nil {
-			t.Fatalf("parseFAQQuestionUpload(%q) error = %v", input, err)
+			t.Fatalf("parseFAQQuestionUpload(%q) error = %v", testCase.input, err)
 		}
-		if len(questions) != 2 || questions[0] != "First question?" || questions[1] != "Second question?" {
-			t.Fatalf("parseFAQQuestionUpload(%q) = %#v; want two trimmed questions", input, questions)
+		if len(questions) != len(testCase.want) {
+			t.Fatalf("parseFAQQuestionUpload(%q) = %#v; want %#v", testCase.input, questions, testCase.want)
+		}
+		for index := range questions {
+			if questions[index] != testCase.want[index] {
+				t.Fatalf("parseFAQQuestionUpload(%q) = %#v; want %#v", testCase.input, questions, testCase.want)
+			}
 		}
 	}
 
@@ -68,8 +86,8 @@ func TestParseFAQQuestionPaste(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseFAQQuestionPaste() error = %v", err)
 	}
-	if len(questions) != 2 || questions[0] != "First question?" || questions[1] != "Second question?" {
-		t.Fatalf("parseFAQQuestionPaste() = %#v; want two trimmed questions", questions)
+	if len(questions) != 2 || questions[0] != "  First question?" || questions[1] != " Second question? " {
+		t.Fatalf("parseFAQQuestionPaste() = %#v; want original spacing preserved", questions)
 	}
 
 	jsonQuestions, err := parseFAQQuestionPaste("[\n  \"First question?\",\n  \"Second question?\"\n]")
@@ -78,6 +96,14 @@ func TestParseFAQQuestionPaste(t *testing.T) {
 	}
 	if len(jsonQuestions) != 2 || jsonQuestions[0] != "First question?" || jsonQuestions[1] != "Second question?" {
 		t.Fatalf("parseFAQQuestionPaste() JSON = %#v; want two questions", jsonQuestions)
+	}
+
+	formattedJSONQuestions, err := parseFAQQuestionPaste(`[ "First line?\n  Second line?  " ]`)
+	if err != nil {
+		t.Fatalf("parseFAQQuestionPaste() formatted JSON error = %v", err)
+	}
+	if len(formattedJSONQuestions) != 1 || formattedJSONQuestions[0] != "First line?\n  Second line?  " {
+		t.Fatalf("parseFAQQuestionPaste() formatted JSON = %#v; want internal formatting preserved", formattedJSONQuestions)
 	}
 
 	if _, err := parseFAQQuestionPaste(" \n "); err == nil {
