@@ -10,6 +10,7 @@ import {
   deleteFAQQuestion,
   deleteFAQQuestionCard,
   deleteFAQQuestionLevel,
+  getFAQBulkQuestionJob,
   listAdminFAQQuestions,
   listFAQQuestionCards,
   listMyFAQQuestionSubmissions,
@@ -55,6 +56,7 @@ export default function FAQQuestions() {
   const [bulkUploadMode, setBulkUploadMode] = useState("paste");
   const [bulkPasteText, setBulkPasteText] = useState("");
   const [bulkUploadFile, setBulkUploadFile] = useState(null);
+  const [bulkJob, setBulkJob] = useState(null);
   const [moderationFilter, setModerationFilter] = useState("pending");
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
@@ -85,6 +87,44 @@ export default function FAQQuestions() {
   useEffect(() => {
     loadPage().catch(() => {});
   }, [loadPage]);
+
+  const bulkJobId = bulkJob?.job_id;
+  const bulkJobStatus = bulkJob?.status;
+  useEffect(() => {
+    if (!isAdmin || !bulkJobId || !["queued", "processing"].includes(bulkJobStatus)) return undefined;
+
+    let active = true;
+    let timeoutId;
+    const pollJob = async () => {
+      try {
+        const nextJob = await getFAQBulkQuestionJob(bulkJobId);
+        if (!active) return;
+        setBulkJob(nextJob);
+        if (nextJob.status === "completed") {
+          setBulkPasteText("");
+          setBulkUploadFile(null);
+          if (bulkUploadInputRef.current) bulkUploadInputRef.current.value = "";
+          await loadPage().catch(() => {});
+          setNotice(`Published ${nextJob.inserted_count} questions.`);
+          return;
+        }
+        if (nextJob.status === "failed") {
+          setError(nextJob.error_message || "The question upload failed.");
+          return;
+        }
+      } catch (requestError) {
+        if (active) setError(normalizeApiError(requestError, "Unable to check upload status."));
+      }
+
+      if (active) timeoutId = window.setTimeout(pollJob, 1500);
+    };
+
+    timeoutId = window.setTimeout(pollJob, 1000);
+    return () => {
+      active = false;
+      window.clearTimeout(timeoutId);
+    };
+  }, [isAdmin, bulkJobId, bulkJobStatus, loadPage]);
 
   const selectedCard = useMemo(
     () => cards.find((card) => card.id === selectedCardId) || null,
@@ -189,6 +229,21 @@ export default function FAQQuestions() {
   const handleBulkUpload = async (event) => {
     event.preventDefault();
     if (!selectedLevel) return;
+    const queueUpload = async (action) => {
+      setWorking(true);
+      setError("");
+      setNotice("");
+      try {
+        const job = await action();
+        setBulkJob(job);
+        setNotice(`Upload queued for ${job.question_count} questions.`);
+      } catch (requestError) {
+        setError(normalizeApiError(requestError, "Unable to queue the question upload."));
+      } finally {
+        setWorking(false);
+      }
+    };
+
     if (bulkUploadMode === "paste") {
       const text = bulkPasteText.trim();
       if (!text) {
@@ -199,11 +254,7 @@ export default function FAQQuestions() {
         setError("The pasted content must be 5 MB or smaller.");
         return;
       }
-      await mutate(
-        () => bulkPasteFAQQuestions(selectedLevel.id, text),
-        (result) => `Pasted and published ${result.inserted_count} questions.`,
-        () => setBulkPasteText("")
-      );
+      await queueUpload(() => bulkPasteFAQQuestions(selectedLevel.id, text));
       return;
     }
     if (!bulkUploadFile) {
@@ -219,14 +270,7 @@ export default function FAQQuestions() {
       return;
     }
 
-    await mutate(
-      () => bulkUploadFAQQuestions(selectedLevel.id, bulkUploadFile),
-      (result) => `Uploaded and published ${result.inserted_count} questions.`,
-      () => {
-        setBulkUploadFile(null);
-        if (bulkUploadInputRef.current) bulkUploadInputRef.current.value = "";
-      }
-    );
+    await queueUpload(() => bulkUploadFAQQuestions(selectedLevel.id, bulkUploadFile));
   };
 
   const handleReview = async (question, action) => {
@@ -328,13 +372,30 @@ export default function FAQQuestions() {
 
                 {isAdmin && (
                   <form onSubmit={handleBulkUpload} className={`${panelClass} mb-5`}>
+                    {bulkJob && (
+                      <div role="status" aria-live="polite" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">
+                        <div className="flex items-center gap-2">
+                          {["queued", "processing"].includes(bulkJob.status) && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                          <span>
+                            Upload {bulkJob.status}: {bulkJob.question_count} questions
+                            {bulkJob.status === "completed" && ` (${bulkJob.inserted_count} published)`}
+                            {bulkJob.status === "failed" && ` — ${bulkJob.error_message || "No questions were published."}`}
+                          </span>
+                        </div>
+                        {["completed", "failed"].includes(bulkJob.status) && (
+                          <button type="button" className={quietButtonClass} onClick={() => setBulkJob(null)}>
+                            Dismiss
+                          </button>
+                        )}
+                      </div>
+                    )}
                     <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Bulk upload method">
                       <button
                         type="button"
                         aria-pressed={bulkUploadMode === "paste"}
                         className={bulkUploadMode === "paste" ? buttonClass : quietButtonClass}
                         onClick={() => setBulkUploadMode("paste")}
-                        disabled={working}
+                        disabled={working || ["queued", "processing"].includes(bulkJob?.status)}
                       >
                         Paste questions
                       </button>
@@ -343,7 +404,7 @@ export default function FAQQuestions() {
                         aria-pressed={bulkUploadMode === "file"}
                         className={bulkUploadMode === "file" ? buttonClass : quietButtonClass}
                         onClick={() => setBulkUploadMode("file")}
-                        disabled={working}
+                        disabled={working || ["queued", "processing"].includes(bulkJob?.status)}
                       >
                         Upload CSV/JSON
                       </button>
@@ -377,16 +438,16 @@ export default function FAQQuestions() {
                       <button
                         className={buttonClass}
                         type="submit"
-                        disabled={working || (bulkUploadMode === "paste" ? !bulkPasteText.trim() : !bulkUploadFile)}
+                        disabled={working || ["queued", "processing"].includes(bulkJob?.status) || (bulkUploadMode === "paste" ? !bulkPasteText.trim() : !bulkUploadFile)}
                       >
                         <Upload className="h-4 w-4" />
-                        {bulkUploadMode === "paste" ? "Paste & publish" : "Upload file"}
+                        {bulkUploadMode === "paste" ? "Queue pasted questions" : "Queue file upload"}
                       </button>
                     </div>
                     <p className="mt-2 text-xs text-zinc-500">
                       {bulkUploadMode === "paste"
-                        ? "Paste one question per line or a JSON array; blank lines are ignored. Admin uploads publish immediately, with a maximum of 500 questions and 5 MB."
-                        : "CSV needs a question_text header. JSON may be an array of strings or objects with question_text. Admin uploads publish immediately, with a maximum of 500 questions and 5 MB."}
+                        ? "Paste one question per line or a JSON array; blank lines are ignored. Uploads run in the background, with a maximum of 500 questions and 5 MB."
+                        : "CSV needs a question_text header. JSON may be an array of strings or objects with question_text. Uploads run in the background, with a maximum of 500 questions and 5 MB."}
                     </p>
                   </form>
                 )}

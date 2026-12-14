@@ -1,8 +1,11 @@
 package common
 
 import (
+	"context"
+	"crypto/rand"
 	"database/sql"
 	"encoding/csv"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -28,11 +31,29 @@ const (
 )
 
 type FAQQuestionsHandler struct {
-	DB *sql.DB
+	DB          *sql.DB
+	bulkJobWake chan struct{}
 }
 
 func NewFAQQuestionsHandler() *FAQQuestionsHandler {
-	return &FAQQuestionsHandler{DB: config.GetAcademicDB()}
+	handler := &FAQQuestionsHandler{
+		DB:          config.GetAcademicDB(),
+		bulkJobWake: make(chan struct{}, 1),
+	}
+	if handler.DB != nil {
+		go handler.runFAQBulkQuestionWorker()
+	}
+	return handler
+}
+
+type faqBulkQuestionJob struct {
+	ID            string
+	WorkerToken   string
+	LevelID       int64
+	SubmittedBy   string
+	AuthorEmail   string
+	QuestionsJSON string
+	QuestionCount int
 }
 
 type FAQQuestion struct {
@@ -241,6 +262,186 @@ func parseFAQQuestionPaste(text string) ([]string, error) {
 		return nil, errors.New("paste at least one question")
 	}
 	return questions, nil
+}
+
+func newFAQBulkQuestionJobID() (string, error) {
+	var value [16]byte
+	if _, err := rand.Read(value[:]); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(value[:]), nil
+}
+
+func (h *FAQQuestionsHandler) runFAQBulkQuestionWorker() {
+	for {
+		if h.processNextFAQBulkQuestionJob() {
+			continue
+		}
+		select {
+		case <-h.bulkJobWake:
+		case <-time.After(5 * time.Second):
+		}
+	}
+}
+
+func (h *FAQQuestionsHandler) processNextFAQBulkQuestionJob() bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	if _, err := h.DB.ExecContext(ctx, `
+		UPDATE faq_question_bulk_jobs
+		SET status = 'queued', worker_token = NULL, processing_started_at = NULL
+		WHERE status = 'processing'
+			AND processing_started_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE)`); err != nil {
+		log.Printf("FAQ: failed to recover stale bulk upload jobs: %v", err)
+		return false
+	}
+
+	var job faqBulkQuestionJob
+	err := h.DB.QueryRowContext(ctx, `
+		SELECT job_id, level_id, submitted_by, author_email, questions_json, question_count
+		FROM faq_question_bulk_jobs
+		WHERE status = 'queued'
+		ORDER BY created_at, job_id
+		LIMIT 1`).Scan(
+		&job.ID, &job.LevelID, &job.SubmittedBy, &job.AuthorEmail,
+		&job.QuestionsJSON, &job.QuestionCount,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false
+	}
+	if err != nil {
+		log.Printf("FAQ: failed to read queued bulk upload job: %v", err)
+		return false
+	}
+
+	workerToken, err := newFAQBulkQuestionJobID()
+	if err != nil {
+		log.Printf("FAQ: failed to create bulk upload worker token: %v", err)
+		return false
+	}
+	result, err := h.DB.ExecContext(ctx, `
+		UPDATE faq_question_bulk_jobs
+		SET status = 'processing', worker_token = ?, processing_started_at = CURRENT_TIMESTAMP
+		WHERE job_id = ? AND status = 'queued'`, workerToken, job.ID)
+	if err != nil {
+		log.Printf("FAQ: failed to claim bulk upload job %s: %v", job.ID, err)
+		return false
+	}
+	claimed, err := result.RowsAffected()
+	if err != nil {
+		log.Printf("FAQ: failed to verify claim for bulk upload job %s: %v", job.ID, err)
+		job.WorkerToken = workerToken
+		h.failFAQBulkQuestionJob(job, "The upload could not be claimed. Please retry.", err)
+		return false
+	}
+	if claimed == 0 {
+		return true
+	}
+	job.WorkerToken = workerToken
+	h.processFAQBulkQuestionJob(job)
+	return true
+}
+
+func (h *FAQQuestionsHandler) processFAQBulkQuestionJob(job faqBulkQuestionJob) {
+	questions, err := parseFAQQuestionJSON(strings.NewReader(job.QuestionsJSON))
+	if err != nil {
+		h.failFAQBulkQuestionJob(job, "The saved question data could not be read.", err)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	tx, err := h.DB.BeginTx(ctx, nil)
+	if err != nil {
+		h.failFAQBulkQuestionJob(job, "The upload could not be started. Please retry.", err)
+		return
+	}
+	defer tx.Rollback()
+
+	var exists int
+	if err := tx.QueryRowContext(ctx, `SELECT 1 FROM faq_question_levels WHERE id = ?`, job.LevelID).Scan(&exists); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			h.rollbackFAQBulkQuestionTx(tx, job.ID)
+			h.failFAQBulkQuestionJob(job, "The selected level no longer exists. No questions were published.", err)
+		} else {
+			h.rollbackFAQBulkQuestionTx(tx, job.ID)
+			h.failFAQBulkQuestionJob(job, "The selected level could not be verified. Please retry.", err)
+		}
+		return
+	}
+
+	for start := 0; start < len(questions); start += 25 {
+		end := start + 25
+		if end > len(questions) {
+			end = len(questions)
+		}
+		var query strings.Builder
+		query.WriteString(`
+			INSERT INTO faq_questions
+				(level_id, author_uid, author_email, question_text, status, reviewer_uid, reviewed_at)
+			VALUES `)
+		args := make([]interface{}, 0, (end-start)*5)
+		for index, question := range questions[start:end] {
+			if index > 0 {
+				query.WriteByte(',')
+			}
+			query.WriteString("(?, ?, ?, ?, 'published', ?, CURRENT_TIMESTAMP)")
+			args = append(args, job.LevelID, job.SubmittedBy, job.AuthorEmail, question, job.SubmittedBy)
+		}
+		if _, err := tx.ExecContext(ctx, query.String(), args...); err != nil {
+			h.rollbackFAQBulkQuestionTx(tx, job.ID)
+			h.failFAQBulkQuestionJob(job, "The questions could not be saved. No questions were published.", err)
+			return
+		}
+	}
+
+	result, err := tx.ExecContext(ctx, `
+		UPDATE faq_question_bulk_jobs
+		SET status = 'completed', inserted_count = ?, error_message = NULL,
+			worker_token = NULL, processing_started_at = NULL, updated_at = CURRENT_TIMESTAMP
+		WHERE job_id = ? AND status = 'processing' AND worker_token = ?`,
+		len(questions), job.ID, job.WorkerToken)
+	if err != nil {
+		h.rollbackFAQBulkQuestionTx(tx, job.ID)
+		h.failFAQBulkQuestionJob(job, "The upload could not be finalized. Please retry.", err)
+		return
+	}
+	updated, err := result.RowsAffected()
+	if err != nil || updated != 1 {
+		if err == nil {
+			err = errors.New("bulk upload job claim changed before completion")
+		}
+		h.rollbackFAQBulkQuestionTx(tx, job.ID)
+		h.failFAQBulkQuestionJob(job, "The upload claim expired. Please retry.", err)
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		h.failFAQBulkQuestionJob(job, "The upload completion could not be confirmed. Check the level before retrying.", err)
+		return
+	}
+	log.Printf("FAQ: bulk upload job %s published %d questions to level %d", job.ID, len(questions), job.LevelID)
+}
+
+func (h *FAQQuestionsHandler) rollbackFAQBulkQuestionTx(tx *sql.Tx, jobID string) {
+	if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+		log.Printf("FAQ: failed to roll back bulk upload job %s: %v", jobID, err)
+	}
+}
+
+func (h *FAQQuestionsHandler) failFAQBulkQuestionJob(job faqBulkQuestionJob, message string, cause error) {
+	log.Printf("FAQ: bulk upload job %s failed: %v", job.ID, cause)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err := h.DB.ExecContext(ctx, `
+		UPDATE faq_question_bulk_jobs
+		SET status = 'failed', error_message = ?, worker_token = NULL,
+			processing_started_at = NULL, updated_at = CURRENT_TIMESTAMP
+		WHERE job_id = ? AND status = 'processing' AND worker_token = ?`,
+		message, job.ID, job.WorkerToken); err != nil {
+		log.Printf("FAQ: failed to record error for bulk upload job %s: %v", job.ID, err)
+	}
 }
 
 func (h *FAQQuestionsHandler) ready(c *gin.Context) bool {
@@ -584,58 +785,102 @@ func (h *FAQQuestionsHandler) AdminBulkUploadQuestions(c *gin.Context) {
 		return
 	}
 
-	tx, err := h.DB.BeginTx(c.Request.Context(), nil)
-	if err != nil {
-		log.Printf("FAQ: failed to begin bulk question upload: %v", err)
-		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
-		return
-	}
-	defer tx.Rollback()
-
 	var exists int
-	if err := tx.QueryRowContext(c.Request.Context(), `SELECT 1 FROM faq_question_levels WHERE id = ?`, levelID).Scan(&exists); err != nil {
+	if err := h.DB.QueryRowContext(c.Request.Context(), `SELECT 1 FROM faq_question_levels WHERE id = ?`, levelID).Scan(&exists); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			faqJSONError(c, http.StatusNotFound, "FAQ level was not found")
 		} else {
-			log.Printf("FAQ: failed to verify level %d for bulk upload: %v", levelID, err)
+			log.Printf("FAQ: failed to verify level %d for bulk upload job: %v", levelID, err)
 			faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
 		}
 		return
 	}
 
-	stmt, err := tx.PrepareContext(c.Request.Context(), `
-		INSERT INTO faq_questions
-			(level_id, author_uid, author_email, question_text, status, reviewer_uid, reviewed_at)
-		VALUES (?, ?, ?, ?, 'published', ?, CURRENT_TIMESTAMP)`)
+	questionsJSON, err := json.Marshal(questions)
 	if err != nil {
-		log.Printf("FAQ: failed to prepare bulk question insert: %v", err)
+		log.Printf("FAQ: failed to serialize bulk upload questions: %v", err)
 		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
 		return
 	}
-	defer stmt.Close()
 
-	for _, question := range questions {
-		if _, err := stmt.ExecContext(c.Request.Context(), levelID, uid, utils.GetUserEmail(c), question, uid); err != nil {
-			log.Printf("FAQ: failed to insert bulk question for level %d: %v", levelID, err)
-			faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
-			return
-		}
-	}
-	if err := stmt.Close(); err != nil {
-		log.Printf("FAQ: failed to close bulk question insert: %v", err)
+	jobID, err := newFAQBulkQuestionJobID()
+	if err != nil {
+		log.Printf("FAQ: failed to create bulk upload job ID: %v", err)
 		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
 		return
 	}
-	if err := tx.Commit(); err != nil {
-		log.Printf("FAQ: failed to commit bulk question upload: %v", err)
-		faqJSONError(c, http.StatusInternalServerError, "Failed to upload questions")
+
+	if _, err := h.DB.ExecContext(c.Request.Context(), `
+		INSERT INTO faq_question_bulk_jobs
+			(job_id, level_id, submitted_by, author_email, questions_json, question_count, status)
+		VALUES (?, ?, ?, ?, ?, ?, 'queued')`,
+		jobID, levelID, uid, utils.GetUserEmail(c), string(questionsJSON), len(questions)); err != nil {
+		log.Printf("FAQ: failed to enqueue bulk upload job for level %d: %v", levelID, err)
+		faqJSONError(c, http.StatusInternalServerError, "Failed to queue question upload")
+		return
+	}
+
+	select {
+	case h.bulkJobWake <- struct{}{}:
+	default:
+	}
+	c.JSON(http.StatusAccepted, gin.H{
+		"success": true,
+		"data": gin.H{
+			"job_id":         jobID,
+			"level_id":       levelID,
+			"question_count": len(questions),
+			"status":         "queued",
+		},
+	})
+}
+
+func (h *FAQQuestionsHandler) AdminGetBulkQuestionJob(c *gin.Context) {
+	if !h.ready(c) {
+		return
+	}
+	jobID := strings.ToLower(strings.TrimSpace(c.Param("job_id")))
+	decodedID, err := hex.DecodeString(jobID)
+	if err != nil || len(decodedID) != 16 {
+		faqJSONError(c, http.StatusBadRequest, "A valid upload job ID is required")
+		return
+	}
+	uid := utils.GetUserID(c)
+	if uid == "" {
+		faqJSONError(c, http.StatusUnauthorized, "Authentication required")
+		return
+	}
+
+	var (
+		levelID       int64
+		status        string
+		questionCount int
+		insertedCount int
+		errorMessage  sql.NullString
+	)
+	err = h.DB.QueryRowContext(c.Request.Context(), `
+		SELECT level_id, status, question_count, inserted_count, error_message
+		FROM faq_question_bulk_jobs
+		WHERE job_id = ? AND submitted_by = ?`, jobID, uid).Scan(
+		&levelID, &status, &questionCount, &insertedCount, &errorMessage,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		faqJSONError(c, http.StatusNotFound, "Bulk upload job was not found")
+		return
+	}
+	if err != nil {
+		log.Printf("FAQ: failed to read bulk upload job %s: %v", jobID, err)
+		faqJSONError(c, http.StatusInternalServerError, "Failed to check upload status")
 		return
 	}
 
 	faqJSONSuccess(c, gin.H{
+		"job_id":         jobID,
 		"level_id":       levelID,
-		"inserted_count": len(questions),
-		"status":         "published",
+		"status":         status,
+		"question_count": questionCount,
+		"inserted_count": insertedCount,
+		"error_message":  errorMessage.String,
 	})
 }
 

@@ -755,9 +755,39 @@ func createFAQQuestionTables(db *sql.DB) error {
 			CONSTRAINT fk_faq_questions_level FOREIGN KEY (level_id)
 				REFERENCES faq_question_levels (id) ON DELETE CASCADE
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS faq_question_bulk_jobs (
+			job_id CHAR(32) PRIMARY KEY,
+			level_id BIGINT NOT NULL,
+			submitted_by VARCHAR(128) NOT NULL,
+			author_email VARCHAR(255) NOT NULL DEFAULT '',
+			questions_json LONGTEXT NOT NULL,
+			question_count SMALLINT UNSIGNED NOT NULL,
+			inserted_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+			status ENUM('queued', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'queued',
+			error_message VARCHAR(255) NULL,
+			worker_token CHAR(32) NULL,
+			processing_started_at DATETIME NULL,
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			INDEX idx_faq_bulk_jobs_queue (status, created_at, job_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 	}
 	for _, statement := range statements {
 		if _, err := db.Exec(statement); err != nil {
+			return err
+		}
+	}
+	var workerTokenColumnCount int
+	if err := db.QueryRow(`
+		SELECT COUNT(*)
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+			AND TABLE_NAME = 'faq_question_bulk_jobs'
+			AND COLUMN_NAME = 'worker_token'`).Scan(&workerTokenColumnCount); err != nil {
+		return err
+	}
+	if workerTokenColumnCount == 0 {
+		if _, err := db.Exec(`ALTER TABLE faq_question_bulk_jobs ADD COLUMN worker_token CHAR(32) NULL AFTER error_message`); err != nil {
 			return err
 		}
 	}

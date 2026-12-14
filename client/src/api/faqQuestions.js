@@ -35,6 +35,11 @@ export async function bulkPasteFAQQuestions(levelId, text) {
   return dataFrom(response);
 }
 
+export async function getFAQBulkQuestionJob(jobId) {
+  const response = await api.get(`/admin/faq-questions/bulk-jobs/${encodeURIComponent(jobId)}`);
+  return dataFrom(response);
+}
+
 export async function listAdminFAQQuestions(status = "") {
   const params = status ? `?status=${encodeURIComponent(status)}` : "";
   const response = await api.get(`/admin/faq-questions/questions${params}`);
