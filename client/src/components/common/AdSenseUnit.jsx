@@ -5,6 +5,7 @@ export default function AdSenseUnit({
   format = "auto",
   fullWidthResponsive = true,
   className = "",
+  insClassName = "",
   onUnfilled,
 }) {
   const insRef = useRef(null);
@@ -64,7 +65,7 @@ export default function AdSenseUnit({
     <div className={className}>
       <ins
         ref={insRef}
-        className="adsbygoogle"
+        className={`adsbygoogle ${insClassName}`}
         style={{ display: "block", width: "100%", textAlign: "center" }}
         data-ad-client="ca-pub-3448484444007213"
         data-ad-slot={slotId}

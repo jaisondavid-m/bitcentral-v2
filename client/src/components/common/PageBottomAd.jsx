@@ -30,8 +30,11 @@ export default function PageBottomAd({ className = "" }) {
   if (visibleSlots.every((slotId) => unfilledSlots[slotId])) return null;
 
   return (
-    <aside aria-label="Advertisement" className={`my-8 w-full px-4 ${className}`}>
-      <div className="mx-auto max-w-4xl overflow-hidden text-center">
+    <aside
+      aria-label="Advertisement"
+      className={`relative left-1/2 my-8 w-screen max-w-none -translate-x-1/2 px-0 lg:static lg:left-auto lg:w-full lg:translate-x-0 lg:px-4 ${className}`}
+    >
+      <div className="mx-auto w-full max-w-4xl overflow-visible text-center">
         <span className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
           Advertisement
         </span>
@@ -40,8 +43,9 @@ export default function PageBottomAd({ className = "" }) {
             <AdSenseUnit
               key={slotId}
               slotId={slotId}
+              insClassName="!ml-0 !mr-0"
               onUnfilled={handleUnfilled}
-              className="flex min-h-[250px] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-zinc-300/70 bg-white/60 p-2 dark:border-zinc-800 dark:bg-zinc-900/40"
+              className="flex min-h-[250px] w-full items-center justify-center overflow-visible rounded-xl border border-dashed border-zinc-300/70 bg-white/60 p-0 dark:border-zinc-800 dark:bg-zinc-900/40 lg:p-2"
             />
           ))}
         </div>
