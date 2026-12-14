@@ -26,6 +26,7 @@ export default function PageBottomAd({ className = "" }) {
     ));
   }, []);
 
+  const allSlots = [...desktopSlotIds, mobileSlotId];
   const visibleSlots = isDesktop ? desktopSlotIds : [mobileSlotId];
   if (visibleSlots.every((slotId) => unfilledSlots[slotId])) return null;
 
@@ -39,15 +40,19 @@ export default function PageBottomAd({ className = "" }) {
           Advertisement
         </span>
         <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2">
-          {visibleSlots.map((slotId) => (
-            <AdSenseUnit
-              key={slotId}
-              slotId={slotId}
-              insClassName="!ml-0 !mr-0"
-              onUnfilled={handleUnfilled}
-              className="flex min-h-[250px] w-full items-center justify-center overflow-visible rounded-xl border border-dashed border-zinc-300/70 bg-white/60 p-0 dark:border-zinc-800 dark:bg-zinc-900/40 lg:p-2"
-            />
-          ))}
+          {allSlots.map((slotId) => {
+            const isVisible = visibleSlots.includes(slotId);
+            return (
+              <AdSenseUnit
+                key={slotId}
+                slotId={slotId}
+                enabled={isVisible}
+                insClassName="!ml-0 !mr-0"
+                onUnfilled={handleUnfilled}
+                className={`${isVisible ? "flex" : "hidden"} min-h-[250px] w-full items-center justify-center overflow-visible rounded-xl border border-dashed border-zinc-300/70 bg-white/60 p-0 dark:border-zinc-800 dark:bg-zinc-900/40 lg:p-2`}
+              />
+            );
+          })}
         </div>
       </div>
     </aside>

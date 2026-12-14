@@ -1,20 +1,10 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import useAdSensePush from "@/components/common/useAdSensePush.js";
 
 export function HomeAdCard({ slotId = "1109848676" }) {
-  const pushedRef = useRef(false);
-
-  useEffect(() => {
-    if (pushedRef.current) return;
-    try {
-      if (typeof window !== "undefined") {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-        pushedRef.current = true;
-      }
-    } catch (err) {
-      console.debug("AdSense HomeCard push:", err?.message);
-    }
-  }, []);
+  const insRef = useRef(null);
+  useAdSensePush(insRef);
 
   return (
     <article
@@ -25,6 +15,7 @@ export function HomeAdCard({ slotId = "1109848676" }) {
         {/* Ad display frame - bounded height so it cannot stretch the row */}
         <div className="relative w-full h-36 sm:h-44 md:h-48 lg:h-52 max-h-[144px] sm:max-h-[208px] mx-auto overflow-hidden rounded-xl border border-zinc-900 bg-zinc-100 dark:border-white dark:bg-zinc-800/60 shadow-[1.5px_1.5px_0px_#18181b] dark:shadow-[1.5px_1.5px_0px_#ffffff] mb-2 sm:mb-3 shrink-0 flex items-center justify-center p-0.5">
           <ins
+            ref={insRef}
             className="adsbygoogle"
             style={{
               display: "inline-block",

@@ -2,6 +2,8 @@
 
 ## Status
 
+This document records the initial admin analytics cleanup. The follow-up GA4/GTM audit and current AdSense loading behavior are documented in [Phase 2 Analytics and Monetization](./PHASE_2_ANALYTICS_MONETIZATION.md).
+
 Source changes are complete for the admin analytics dashboard. GA4, Google Tag Manager, AdSense, and Search Console account configuration was not changed because account access is unavailable.
 
 ## Admin analytics behavior
@@ -20,7 +22,7 @@ The dashboard change does not add personal identifiers to analytics output. It r
 
 ## Ad placements
 
-No AdSense placements, slot IDs, scripts, or component dimensions were changed. The current ad components already avoid pushing an ad more than once for the lifetime of a mounted component. This implementation did not add tracking or alter ad loading behavior.
+No AdSense placements, slot IDs, or component dimensions changed during the initial analytics cleanup. That phase did not alter ad loading behavior. Phase 2 now defers the shared script and ad push until an eligible slot nears the viewport, while preserving the original placements and IDs. See the Phase 2 report for the full inventory and loading details.
 
 The supplied AdSense export did not include a page URL dimension, so page-level revenue, page RPM, and revenue rankings remain unavailable. GA4 revenue must not be used as a substitute for AdSense earnings.
 

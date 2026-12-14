@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import useAdSensePush from "./useAdSensePush.js";
 
 /**
  * DesktopSideAd - A UX-safe right-section ad unit for desktop, laptop, and monitor screens.
@@ -21,8 +22,8 @@ export default function DesktopSideAd({
   isEligible = true,
 }) {
   const insRef = useRef(null);
-  const pushedRef = useRef(false);
   const [isUnfilled, setIsUnfilled] = useState(false);
+  useAdSensePush(insRef, isEligible);
 
   useEffect(() => {
     const insEl = insRef.current;
@@ -54,30 +55,6 @@ export default function DesktopSideAd({
 
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    const insEl = insRef.current;
-    if (!insEl || !isEligible) return;
-
-    const timer = setTimeout(() => {
-      if (pushedRef.current) return;
-
-      try {
-        if (
-          !insEl.isConnected ||
-          insEl.getClientRects().length === 0 ||
-          insEl.getAttribute("data-adsbygoogle-status")
-        ) return;
-
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-        pushedRef.current = true;
-      } catch (err) {
-        console.debug("AdSense DesktopSideAd push error:", err?.message);
-      }
-    }, 60);
-
-    return () => clearTimeout(timer);
-  }, [isEligible]);
 
   if (isUnfilled) {
     return null;

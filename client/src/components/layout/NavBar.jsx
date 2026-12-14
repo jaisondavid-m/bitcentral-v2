@@ -10,9 +10,12 @@ import NotificationBell from "@/components/notifications/NotificationBell.jsx";
 import LogoutConfirmModal from "@/components/modals/LogoutConfirmModal.jsx";
 import { haptics } from "@/utils/haptics.js";
 
+const MotionDiv = motion.div;
+
 function Navbar() {
   const { user, profile } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
   const [isDrawerAdUnfilled, setIsDrawerAdUnfilled] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -64,6 +67,11 @@ function Navbar() {
   const handleToggleTheme = () => {
     haptics.selection();
     toggleTheme();
+  };
+
+  const handleToggleDrawer = () => {
+    if (!isOpen) setHasOpenedDrawer(true);
+    setIsOpen(!isOpen);
   };
 
   const handleDrawerAdUnfilled = useCallback(() => {
@@ -138,7 +146,7 @@ function Navbar() {
               <NotificationBell />
               <button
                 type="button"
-                onClick={() => setIsOpen((prev) => !prev)}
+                onClick={handleToggleDrawer}
                 aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
                 aria-expanded={isOpen}
                 className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-zinc-900 bg-white text-blue-600 shadow-[2px_2px_0px_#18181b] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:bg-zinc-900 dark:text-white dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer"
@@ -153,23 +161,25 @@ function Navbar() {
       {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
-              onClick={() => setIsOpen(false)}
-            />
+          <MotionDiv
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+            onClick={() => setIsOpen(false)}
+          />
+        )}
 
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 350, damping: 32 }}
-              className="fixed top-0 right-0 bottom-0 z-50 flex w-76 max-w-[85vw] flex-col border-l border-zinc-900 bg-white shadow-[-4px_0px_0px_#18181b] dark:border-white dark:bg-[#090d16] dark:shadow-[-4px_0px_0px_#ffffff] lg:hidden"
-            >
+        {hasOpenedDrawer && (
+          <MotionDiv
+            initial={{ x: "100%" }}
+            animate={{ x: isOpen ? 0 : "100%" }}
+            transition={{ type: "spring", stiffness: 350, damping: 32 }}
+            aria-hidden={!isOpen}
+            inert={!isOpen}
+            className={`fixed top-0 right-0 bottom-0 z-50 flex w-76 max-w-[85vw] flex-col border-l border-zinc-900 bg-white shadow-[-4px_0px_0px_#18181b] dark:border-white dark:bg-[#090d16] dark:shadow-[-4px_0px_0px_#ffffff] lg:hidden ${isOpen ? "" : "pointer-events-none"}`}
+          >
               <div className="relative flex h-full flex-col">
                 <div className="min-h-0 flex-1 overflow-y-auto">
                   {/* Drawer Header */}
@@ -258,8 +268,7 @@ function Navbar() {
                   </div>
                 </div>
               </div>
-            </motion.div>
-          </>
+          </MotionDiv>
         )}
       </AnimatePresence>
 

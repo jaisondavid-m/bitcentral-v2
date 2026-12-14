@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import useAdSensePush from "./useAdSensePush.js";
 
 export default function AdSenseUnit({
   slotId,
   format = "auto",
   fullWidthResponsive = true,
+  enabled = true,
   className = "",
   insClassName = "",
   onUnfilled,
 }) {
   const insRef = useRef(null);
-  const pushedRef = useRef(false);
   const [isUnfilled, setIsUnfilled] = useState(false);
+  useAdSensePush(insRef, enabled);
 
   useEffect(() => {
     const insEl = insRef.current;
-    if (!insEl) return undefined;
+    if (!enabled || !insEl) return undefined;
 
     const markUnfilled = () => {
       setIsUnfilled(true);
@@ -37,27 +39,8 @@ export default function AdSenseUnit({
       attributeFilter: ["data-ad-status"],
     });
 
-    const timer = setTimeout(() => {
-      if (
-        pushedRef.current ||
-        !insEl.isConnected ||
-        insEl.getClientRects().length === 0 ||
-        insEl.getAttribute("data-adsbygoogle-status")
-      ) return;
-
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-        pushedRef.current = true;
-      } catch (error) {
-        console.debug("AdSense unit push error:", error?.message);
-      }
-    }, 60);
-
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [onUnfilled, slotId]);
+    return () => observer.disconnect();
+  }, [enabled, onUnfilled, slotId]);
 
   if (isUnfilled) return null;
 
