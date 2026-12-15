@@ -137,7 +137,7 @@ export default function WifiDetails() {
                     Connected to Wi-Fi
                   </div>
                   <a
-                    href="http://1.1.11"
+                    href="http://1.1.1.1"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-900 bg-emerald-600 px-5 py-2.5 text-sm font-black text-white shadow-[2px_2px_0px_#18181b] hover:bg-emerald-700 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:border-white dark:shadow-[2px_2px_0px_#ffffff] transition-all cursor-pointer"
