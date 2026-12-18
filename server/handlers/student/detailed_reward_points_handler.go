@@ -24,7 +24,6 @@ type RewardActivity struct {
 var rewardSheetTabs = []string{
 	"Reward Points Entry",
 	"Negative Reward Points",
-	"EXTERNAL REWARD POINTS",
 }
 
 const rewardsCacheTTL = 5 * time.Minute

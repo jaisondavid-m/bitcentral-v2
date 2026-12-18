@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AdSenseUnit from "./AdSenseUnit.jsx";
 
-const desktopSlotIds = ["1739341970", "4812373661"];
+const desktopSlotId = "1739341970";
 const mobileSlotId = "8057338318";
 const desktopMediaQuery = "(min-width: 1024px)";
 
@@ -26,9 +26,9 @@ export default function PageBottomAd({ className = "" }) {
     ));
   }, []);
 
-  const allSlots = [...desktopSlotIds, mobileSlotId];
-  const visibleSlots = isDesktop ? desktopSlotIds : [mobileSlotId];
-  if (visibleSlots.every((slotId) => unfilledSlots[slotId])) return null;
+  const allSlots = [desktopSlotId, mobileSlotId];
+  const activeSlotId = isDesktop ? desktopSlotId : mobileSlotId;
+  if (unfilledSlots[activeSlotId]) return null;
 
   return (
     <aside
@@ -39,17 +39,19 @@ export default function PageBottomAd({ className = "" }) {
         <span className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
           Advertisement
         </span>
-        <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid w-full grid-cols-1 gap-4">
           {allSlots.map((slotId) => {
-            const isVisible = visibleSlots.includes(slotId);
+            const isVisible = slotId === activeSlotId;
+            const isDesktopSlot = slotId === desktopSlotId;
             return (
               <AdSenseUnit
                 key={slotId}
                 slotId={slotId}
+                format={isDesktopSlot ? "horizontal" : "auto"}
                 enabled={isVisible}
                 insClassName="!ml-0 !mr-0"
                 onUnfilled={handleUnfilled}
-                className={`${isVisible ? "flex" : "hidden"} min-h-[250px] w-full items-center justify-center overflow-visible rounded-xl border border-dashed border-zinc-300/70 bg-white/60 p-0 dark:border-zinc-800 dark:bg-zinc-900/40 lg:p-2`}
+                className={`${isVisible ? "flex" : "hidden"} ${isDesktopSlot ? "min-h-[120px]" : "min-h-[250px]"} w-full items-center justify-center overflow-visible rounded-xl border border-dashed border-zinc-300/70 bg-white/60 p-0 dark:border-zinc-800 dark:bg-zinc-900/40 lg:p-2`}
               />
             );
           })}
