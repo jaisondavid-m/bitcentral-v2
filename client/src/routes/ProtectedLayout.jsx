@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer.jsx";
 import DesktopSideAd from "@/components/common/DesktopSideAd.jsx";
 import PageBottomAd from "@/components/common/PageBottomAd.jsx";
 import { PersistentAdLayoutProvider } from "@/components/common/PersistentAdContext.jsx";
+import { ARE_ADS_DISABLED } from "@/config/ads.js";
 
 function ProtectedLayout() {
   const [isDesktop, setIsDesktop] = useState(
@@ -31,19 +32,21 @@ function ProtectedLayout() {
       <Navbar />
       <div id="main-content" role="main" className="min-h-[calc(100vh-14rem)] bg-[#f8fafc] dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors">
         <PersistentAdLayoutProvider>
-          <div className="mx-auto w-full max-w-[1600px] xl:px-4">
+          <div className={`mx-auto w-full ${ARE_ADS_DISABLED ? "max-w-7xl" : "max-w-[1600px] xl:px-4"}`}>
             <div className="flex flex-col xl:flex-row items-start gap-4 xl:gap-5">
               <div className="w-full min-w-0 flex-1">
                 <Outlet />
                 <PageBottomAd isShell />
               </div>
-              <DesktopSideAd
-                className="hidden xl:block mt-6"
-                sticky={true}
-                width="240px"
-                height="min(calc(100vh - 11rem), 520px)"
-                isEligible={isDesktop}
-              />
+              {!ARE_ADS_DISABLED && (
+                <DesktopSideAd
+                  className="hidden xl:block mt-6"
+                  sticky={true}
+                  width="240px"
+                  height="min(calc(100vh - 11rem), 520px)"
+                  isEligible={isDesktop}
+                />
+              )}
             </div>
           </div>
         </PersistentAdLayoutProvider>
