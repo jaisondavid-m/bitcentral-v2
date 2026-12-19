@@ -674,5 +674,43 @@ export async function getAdminAnalytics({ timeframe = "24h" } = {}) {
   return response.data;
 }
 
+export async function listAdminDirectory({ page = 1, limit = 25, search = "", department = "", source = "" } = {}) {
+  const headers = await getAdminHeaders();
+  const params = new URLSearchParams();
+  if (page) params.set("page", page);
+  if (limit) params.set("limit", limit);
+  if (search) params.set("q", search);
+  if (department && department !== "all") params.set("department", department);
+  if (source && source !== "all") params.set("source", source);
+
+  const response = await api.get(`/admin/faculty-directory?${params.toString()}`, { headers });
+  return response.data;
+}
+
+export async function createAdminDirectoryContact(payload) {
+  const headers = await getAdminHeaders();
+  const response = await api.post("/admin/faculty-directory", payload, { headers });
+  return response.data;
+}
+
+export async function updateAdminDirectoryContact(id, payload) {
+  const headers = await getAdminHeaders();
+  const response = await api.put(`/admin/faculty-directory/${id}`, payload, { headers });
+  return response.data;
+}
+
+export async function deleteAdminDirectoryContact(id) {
+  const headers = await getAdminHeaders();
+  const response = await api.delete(`/admin/faculty-directory/${id}`, { headers });
+  return response.data;
+}
+
+export async function syncAdminDirectory() {
+  const headers = await getAdminHeaders();
+  const response = await api.post("/admin/faculty-directory/sync", {}, { headers });
+  return response.data;
+}
+
+
 
 

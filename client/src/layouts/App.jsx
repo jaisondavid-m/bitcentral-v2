@@ -229,6 +229,14 @@ function App() {
                 }
               />
               <Route
+                path="/admin/directory-management"
+                element={
+                  <AdminRoute>
+                    <AdminDashboard />
+                  </AdminRoute>
+                }
+              />
+              <Route
                 path="/admin/sponsors"
                 element={
                   <AdminRoute>

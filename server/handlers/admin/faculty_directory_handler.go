@@ -35,6 +35,7 @@ type FacultyMember struct {
 	PhotoURL   string `json:"photo_url"`
 	Department string `json:"department"`
 	JobTitle   string `json:"job_title"`
+	Source     string `json:"source,omitempty"`
 	ProfileURL string `json:"profile_url,omitempty"`
 	UpdatedAt  string `json:"updated_at"`
 }
@@ -214,7 +215,7 @@ func (h *FacultyDirectoryHandler) SyncGoogleDirectory() {
 	if h.DB != nil {
 		res, err := h.DB.Exec(`
 			DELETE FROM faculty_directory 
-			WHERE source != 'drivers_upload'
+			WHERE source NOT IN ('drivers_upload', 'admin_manual')
 			  AND (
 			    LOWER(COALESCE(email, '')) LIKE '%gmail.com' 
 			    OR LOWER(COALESCE(email, '')) LIKE '%parent%' 
@@ -821,7 +822,7 @@ func (h *FacultyDirectoryHandler) GetFacultyDirectory(c *gin.Context) {
 
 	// Fallback to faculty_directory if table does not exist
 	validDirectoryFilter := `(
-		source = 'drivers_upload'
+		source IN ('drivers_upload', 'admin_manual')
 		OR (
 			LOWER(COALESCE(email, '')) NOT LIKE '%gmail.com' 
 			AND LOWER(COALESCE(email, '')) NOT LIKE '%parent%' 
@@ -914,7 +915,7 @@ func (h *FacultyDirectoryHandler) GetFacultyDirectory(c *gin.Context) {
 		var f FacultyMember
 		var src string
 		if err := rows.Scan(&f.ID, &f.Name, &f.Email, &f.Phone, &f.PhotoURL, &f.Department, &f.JobTitle, &src, &f.UpdatedAt); err == nil {
-			if src == "drivers_upload" || isValidFacultyRecord(f.Email, f.Phone) {
+			if src == "drivers_upload" || src == "admin_manual" || isValidFacultyRecord(f.Email, f.Phone) {
 				list = append(list, f)
 			}
 		}
@@ -937,4 +938,288 @@ func (h *FacultyDirectoryHandler) TriggerSyncAdmin(c *gin.Context) {
 		"success": true,
 		"message": "Faculty directory synchronization triggered successfully",
 	})
+}
+
+type directoryContactPayload struct {
+	Name       string `json:"name"`
+	Email      string `json:"email"`
+	Phone      string `json:"phone"`
+	Department string `json:"department"`
+	JobTitle   string `json:"job_title"`
+}
+
+func (h *FacultyDirectoryHandler) AdminListDirectory(c *gin.Context) {
+	if h.DB == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Database not initialized"})
+		return
+	}
+
+	searchQuery := strings.TrimSpace(strings.ToLower(c.Query("q")))
+	if searchQuery == "" {
+		searchQuery = strings.TrimSpace(strings.ToLower(c.Query("search")))
+	}
+	deptQuery := strings.TrimSpace(strings.ToLower(c.Query("department")))
+	if deptQuery == "" {
+		deptQuery = strings.TrimSpace(strings.ToLower(c.Query("dept")))
+	}
+	sourceQuery := strings.TrimSpace(strings.ToLower(c.Query("source")))
+
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	if page < 1 {
+		page = 1
+	}
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "25"))
+	if limit < 1 {
+		limit = 25
+	}
+	if limit > 100 {
+		limit = 100
+	}
+
+	whereClause := "WHERE 1=1"
+	var args []interface{}
+
+	if searchQuery != "" {
+		whereClause += " AND (LOWER(name) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ? OR LOWER(phone) LIKE ? OR LOWER(department) LIKE ? OR LOWER(job_title) LIKE ?)"
+		like := "%" + searchQuery + "%"
+		args = append(args, like, like, like, like, like)
+	}
+	if deptQuery != "" && deptQuery != "all" {
+		whereClause += " AND LOWER(department) = ?"
+		args = append(args, deptQuery)
+	}
+	if sourceQuery != "" && sourceQuery != "all" {
+		whereClause += " AND LOWER(source) = ?"
+		args = append(args, sourceQuery)
+	}
+
+	var total int
+	countQuery := fmt.Sprintf("SELECT COUNT(*) FROM faculty_directory %s", whereClause)
+	if err := h.DB.QueryRow(countQuery, args...).Scan(&total); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+
+	totalPages := 1
+	if total > 0 {
+		totalPages = (total + limit - 1) / limit
+	} else {
+		totalPages = 0
+	}
+
+	deptRows, deptErr := h.DB.Query(`
+		SELECT COALESCE(NULLIF(TRIM(department), ''), 'Faculty & Staff') AS dept_name, COUNT(*) AS count
+		FROM faculty_directory
+		GROUP BY dept_name
+		ORDER BY dept_name ASC
+	`)
+	departments := make([]gin.H, 0)
+	if deptErr == nil {
+		defer deptRows.Close()
+		for deptRows.Next() {
+			var name string
+			var count int
+			if err := deptRows.Scan(&name, &count); err == nil {
+				departments = append(departments, gin.H{"name": name, "count": count})
+			}
+		}
+	}
+
+	offset := (page - 1) * limit
+	dataQuery := fmt.Sprintf(`
+		SELECT id, name, COALESCE(email, ''), phone, COALESCE(photo_url, ''), COALESCE(department, ''), COALESCE(job_title, ''), COALESCE(source, ''), DATE_FORMAT(updated_at, '%%%%Y-%%%%m-%%%%dT%%%%H:%%%%i:%%%%sZ')
+		FROM faculty_directory
+		%s
+		ORDER BY id DESC
+		LIMIT ? OFFSET ?
+	`, whereClause)
+	queryArgs := append(args, limit, offset)
+
+	rows, err := h.DB.Query(dataQuery, queryArgs...)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+	defer rows.Close()
+
+	list := make([]FacultyMember, 0)
+	for rows.Next() {
+		var f FacultyMember
+		if err := rows.Scan(&f.ID, &f.Name, &f.Email, &f.Phone, &f.PhotoURL, &f.Department, &f.JobTitle, &f.Source, &f.UpdatedAt); err == nil {
+			list = append(list, f)
+		}
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success":     true,
+		"total":       total,
+		"page":        page,
+		"limit":       limit,
+		"total_pages": totalPages,
+		"departments": departments,
+		"data":        list,
+	})
+}
+
+func (h *FacultyDirectoryHandler) AdminCreateDirectoryContact(c *gin.Context) {
+	if h.DB == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Database not initialized"})
+		return
+	}
+
+	var req directoryContactPayload
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid JSON payload"})
+		return
+	}
+
+	name := strings.TrimSpace(req.Name)
+	phone := strings.TrimSpace(req.Phone)
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	dept := strings.TrimSpace(req.Department)
+	jobTitle := strings.TrimSpace(req.JobTitle)
+
+	if name == "" || phone == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Name and phone are required"})
+		return
+	}
+	if dept == "" {
+		dept = "Faculty & Staff"
+	}
+
+	source := "admin_manual"
+	if strings.EqualFold(dept, "Drivers") {
+		source = "drivers_upload"
+	}
+
+	var emailVal sql.NullString
+	if email != "" {
+		emailVal = sql.NullString{String: email, Valid: true}
+	}
+
+	res, err := h.DB.Exec(
+		`INSERT INTO faculty_directory (email, name, phone, photo_url, department, job_title, source) VALUES (?, ?, ?, '', ?, ?, ?)`,
+		emailVal, name, phone, dept, jobTitle, source,
+	)
+	if err != nil {
+		if strings.Contains(strings.ToLower(err.Error()), "duplicate") {
+			c.JSON(http.StatusConflict, gin.H{"success": false, "error": "A contact with this email already exists"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+
+	id, _ := res.LastInsertId()
+	c.JSON(http.StatusCreated, gin.H{
+		"success": true,
+		"data": FacultyMember{
+			ID:         int(id),
+			Name:       name,
+			Email:      email,
+			Phone:      phone,
+			Department: dept,
+			JobTitle:   jobTitle,
+			Source:     source,
+		},
+	})
+}
+
+func (h *FacultyDirectoryHandler) AdminUpdateDirectoryContact(c *gin.Context) {
+	if h.DB == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Database not initialized"})
+		return
+	}
+
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid contact ID"})
+		return
+	}
+
+	var req directoryContactPayload
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid JSON payload"})
+		return
+	}
+
+	name := strings.TrimSpace(req.Name)
+	phone := strings.TrimSpace(req.Phone)
+	email := strings.ToLower(strings.TrimSpace(req.Email))
+	dept := strings.TrimSpace(req.Department)
+	jobTitle := strings.TrimSpace(req.JobTitle)
+
+	if name == "" || phone == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Name and phone are required"})
+		return
+	}
+	if dept == "" {
+		dept = "Faculty & Staff"
+	}
+
+	var emailVal sql.NullString
+	if email != "" {
+		emailVal = sql.NullString{String: email, Valid: true}
+	}
+
+	res, err := h.DB.Exec(
+		`UPDATE faculty_directory SET name = ?, email = ?, phone = ?, department = ?, job_title = ? WHERE id = ?`,
+		name, emailVal, phone, dept, jobTitle, id,
+	)
+	if err != nil {
+		if strings.Contains(strings.ToLower(err.Error()), "duplicate") {
+			c.JSON(http.StatusConflict, gin.H{"success": false, "error": "A contact with this email already exists"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		var exists int
+		if qErr := h.DB.QueryRow("SELECT COUNT(*) FROM faculty_directory WHERE id = ?", id).Scan(&exists); qErr != nil || exists == 0 {
+			c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "Contact not found"})
+			return
+		}
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"data": FacultyMember{
+			ID:         id,
+			Name:       name,
+			Email:      email,
+			Phone:      phone,
+			Department: dept,
+			JobTitle:   jobTitle,
+		},
+	})
+}
+
+func (h *FacultyDirectoryHandler) AdminDeleteDirectoryContact(c *gin.Context) {
+	if h.DB == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Database not initialized"})
+		return
+	}
+
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "Invalid contact ID"})
+		return
+	}
+
+	res, err := h.DB.Exec("DELETE FROM faculty_directory WHERE id = ?", id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": err.Error()})
+		return
+	}
+
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "Contact not found"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Contact deleted"})
 }
