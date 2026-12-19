@@ -6,6 +6,7 @@ import { LogOut, Menu, Moon, Star, Sun, X } from "lucide-react";
 import { useAuth } from "@/context/StudentContext.jsx";
 import { useTheme } from "@/context/ThemeContext.jsx";
 import AdSenseUnit from "@/components/common/AdSenseUnit.jsx";
+import { ARE_ADS_DISABLED } from "@/config/ads.js";
 import NotificationBell from "@/components/notifications/NotificationBell.jsx";
 import LogoutConfirmModal from "@/components/modals/LogoutConfirmModal.jsx";
 import { haptics } from "@/utils/haptics.js";
@@ -247,7 +248,7 @@ function Navbar() {
                       </li>
                     </ul>
                   </nav>
-                  {!isDrawerAdUnfilled && (
+                  {!ARE_ADS_DISABLED && !isDrawerAdUnfilled && (
                     <section aria-label="Advertisement" className="mx-5 mb-5 mt-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
                       <span className="mb-2 block text-center text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
                         Advertisement

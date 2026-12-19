@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { ARE_ADS_DISABLED } from "@/config/ads.js";
 
 const ADSENSE_SCRIPT_URL =
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3448484444007213";
@@ -20,7 +21,7 @@ export default function useAdSensePush(insRef, enabled = true) {
 
   useEffect(() => {
     const insEl = insRef.current;
-    if (!enabled || !insEl) return undefined;
+    if (ARE_ADS_DISABLED || !enabled || !insEl) return undefined;
 
     let timer;
     let intersectionObserver;

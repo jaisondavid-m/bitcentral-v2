@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import useAdSensePush from "./useAdSensePush.js";
+import { ARE_ADS_DISABLED } from "@/config/ads.js";
 
 /**
  * DesktopSideAd - A UX-safe right-section ad unit for desktop, laptop, and monitor screens.
@@ -56,7 +57,7 @@ export default function DesktopSideAd({
     return () => observer.disconnect();
   }, []);
 
-  if (isUnfilled) {
+  if (ARE_ADS_DISABLED || isUnfilled) {
     return null;
   }
 

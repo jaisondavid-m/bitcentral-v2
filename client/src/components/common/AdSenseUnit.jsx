@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useAdSensePush from "./useAdSensePush.js";
+import { ARE_ADS_DISABLED } from "@/config/ads.js";
 
 export default function AdSenseUnit({
   slotId,
@@ -42,7 +43,7 @@ export default function AdSenseUnit({
     return () => observer.disconnect();
   }, [enabled, onUnfilled, slotId]);
 
-  if (isUnfilled) return null;
+  if (ARE_ADS_DISABLED || isUnfilled) return null;
 
   return (
     <div className={className}>

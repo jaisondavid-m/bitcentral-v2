@@ -1,10 +1,13 @@
 import React, { useRef } from "react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import useAdSensePush from "@/components/common/useAdSensePush.js";
+import { ARE_ADS_DISABLED } from "@/config/ads.js";
 
 export function HomeAdCard({ slotId = "1109848676" }) {
   const insRef = useRef(null);
   useAdSensePush(insRef);
+
+  if (ARE_ADS_DISABLED) return null;
 
   return (
     <article
