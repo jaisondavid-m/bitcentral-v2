@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import DesktopSideAd from "./DesktopSideAd.jsx";
+import { useHasPersistentAdLayout } from "./PersistentAdContext.jsx";
 
 /**
  * PageWithDesktopAd - Wraps page content with a dedicated right-section ad on desktop/laptop views.
@@ -17,9 +18,11 @@ export default function PageWithDesktopAd({
   adWidth = "240px",
   adHeight = "min(calc(100vh - 11rem), 520px)",
 }) {
+  const hasPersistentShell = useHasPersistentAdLayout();
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    if (hasPersistentShell) return undefined;
     const mediaQuery = window.matchMedia("(min-width: 1280px)");
     const updateViewport = () => setIsDesktop(mediaQuery.matches);
 
@@ -27,7 +30,11 @@ export default function PageWithDesktopAd({
     mediaQuery.addEventListener("change", updateViewport);
 
     return () => mediaQuery.removeEventListener("change", updateViewport);
-  }, []);
+  }, [hasPersistentShell]);
+
+  if (hasPersistentShell) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <div className="flex flex-col xl:flex-row items-start gap-4 xl:gap-5 xl:-mr-6">

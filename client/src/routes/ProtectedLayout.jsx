@@ -1,8 +1,25 @@
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "@/components/layout/NavBar.jsx";
 import Footer from "@/components/layout/Footer.jsx";
+import DesktopSideAd from "@/components/common/DesktopSideAd.jsx";
+import PageBottomAd from "@/components/common/PageBottomAd.jsx";
+import { PersistentAdLayoutProvider } from "@/components/common/PersistentAdContext.jsx";
 
 function ProtectedLayout() {
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1280px)");
+    const updateViewport = () => setIsDesktop(mediaQuery.matches);
+
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
+
   return (
     <>
       <a
@@ -13,7 +30,23 @@ function ProtectedLayout() {
       </a>
       <Navbar />
       <div id="main-content" role="main" className="min-h-[calc(100vh-14rem)] bg-[#f8fafc] dark:bg-[#090d16] text-zinc-900 dark:text-zinc-50 transition-colors">
-        <Outlet />
+        <PersistentAdLayoutProvider>
+          <div className="mx-auto w-full max-w-[1600px] xl:px-4">
+            <div className="flex flex-col xl:flex-row items-start gap-4 xl:gap-5">
+              <div className="w-full min-w-0 flex-1">
+                <Outlet />
+                <PageBottomAd isShell />
+              </div>
+              <DesktopSideAd
+                className="hidden xl:block mt-6"
+                sticky={true}
+                width="240px"
+                height="min(calc(100vh - 11rem), 520px)"
+                isEligible={isDesktop}
+              />
+            </div>
+          </div>
+        </PersistentAdLayoutProvider>
       </div>
       <Footer />
     </>
