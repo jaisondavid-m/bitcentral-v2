@@ -2,6 +2,7 @@ import {
   TrendingUp,
   Users,
   Contact,
+  BookUser,
   LayoutGrid,
   CalendarDays,
   BellRing,
@@ -41,6 +42,15 @@ export const ADMIN_TABS = [
     color: "indigo",
     badge: "Tracker Students",
     description: "Flexible search and view directory of student tracker profiles, batches, departments, and phone numbers.",
+  },
+  {
+    key: "directory-management",
+    label: "Directory Management",
+    href: "/admin/directory-management",
+    icon: BookUser,
+    color: "blue",
+    badge: "Faculty & Drivers",
+    description: "Add, edit, search, and delete faculty, staff, and driver contact details across all departments.",
   },
   {
     key: "cards",
@@ -121,6 +131,7 @@ export function getAdminTabFromPath(pathname) {
   if (pathname.startsWith("/admin/analytics")) return "analytics";
   if (pathname.startsWith("/admin/audit-logs")) return "audit-logs";
   if (pathname.startsWith("/admin/user-directory")) return "user-directory";
+  if (pathname.startsWith("/admin/directory-management")) return "directory-management";
   if (pathname.startsWith("/admin/sponsors")) return "sponsors";
   if (pathname.startsWith("/admin/cards")) return "cards";
   if (pathname.startsWith("/admin/mess")) return "mess";

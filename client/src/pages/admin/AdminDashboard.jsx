@@ -8,6 +8,7 @@ import AdminOverviewGrid from "@/components/admin/AdminOverviewGrid.jsx";
 // Modular Admin Section Components from @/components/admin/sections/
 import AdminUsersSection from "@/components/admin/sections/AdminUsersSection.jsx";
 import AdminUserDirectorySection from "@/components/admin/sections/AdminUserDirectorySection.jsx";
+import AdminDirectorySection from "@/components/admin/sections/AdminDirectorySection.jsx";
 import AdminCardsSection from "@/components/admin/sections/AdminCardsSection.jsx";
 import AdminMessSection from "@/components/admin/sections/AdminMessSection.jsx";
 import AdminSponsorsSection from "@/components/admin/sections/AdminSponsorsSection.jsx";
@@ -88,6 +89,8 @@ function AdminDashboard({ initialTab } = {}) {
         <AdminMailSenderSection />
       ) : activeTab === "user-directory" ? (
         <AdminUserDirectorySection />
+      ) : activeTab === "directory-management" ? (
+        <AdminDirectorySection />
       ) : activeTab === "audit-logs" ? (
         <AdminAuditLogsSection />
       ) : (
