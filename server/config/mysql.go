@@ -1019,7 +1019,7 @@ func createFacultyDirectoryTable(db *sql.DB) {
 	query := `
 	CREATE TABLE IF NOT EXISTS faculty_directory (
 		id INT AUTO_INCREMENT PRIMARY KEY,
-		email VARCHAR(255) NOT NULL UNIQUE,
+		email VARCHAR(255) NULL UNIQUE,
 		name VARCHAR(255) NOT NULL,
 		phone VARCHAR(64) NOT NULL,
 		photo_url TEXT,

@@ -214,11 +214,14 @@ func (h *FacultyDirectoryHandler) SyncGoogleDirectory() {
 	if h.DB != nil {
 		res, err := h.DB.Exec(`
 			DELETE FROM faculty_directory 
-			WHERE LOWER(email) LIKE '%gmail.com' 
-			   OR LOWER(email) LIKE '%parent%' 
-			   OR LOWER(email) LIKE '%parents%'
-			   OR LOWER(email) REGEXP '\\.[a-z]{2,4}[0-9]{2}@'
-			   OR (LOWER(email) NOT LIKE '%bitsathy.ac.in' AND LOWER(email) NOT LIKE '%bitsathy.in');
+			WHERE source != 'drivers_upload'
+			  AND (
+			    LOWER(COALESCE(email, '')) LIKE '%gmail.com' 
+			    OR LOWER(COALESCE(email, '')) LIKE '%parent%' 
+			    OR LOWER(COALESCE(email, '')) LIKE '%parents%'
+			    OR LOWER(COALESCE(email, '')) REGEXP '\\.[a-z]{2,4}[0-9]{2}@'
+			    OR (LOWER(COALESCE(email, '')) NOT LIKE '%bitsathy.ac.in' AND LOWER(COALESCE(email, '')) NOT LIKE '%bitsathy.in')
+			  );
 		`)
 		if err == nil {
 			if deleted, _ := res.RowsAffected(); deleted > 0 {
@@ -817,16 +820,21 @@ func (h *FacultyDirectoryHandler) GetFacultyDirectory(c *gin.Context) {
 	}
 
 	// Fallback to faculty_directory if table does not exist
-	whereClause := `WHERE LOWER(email) NOT LIKE '%gmail.com' 
-		AND LOWER(email) NOT LIKE '%parent%' 
-		AND LOWER(email) NOT LIKE '%parents%'
-		AND LOWER(email) NOT REGEXP '\\.[a-z]{2,4}[0-9]{2}@'
-		AND (LOWER(email) LIKE '%bitsathy.ac.in' OR LOWER(email) LIKE '%bitsathy.in')
-		AND phone IS NOT NULL AND TRIM(phone) != '' AND TRIM(phone) != '0'`
+	validDirectoryFilter := `(
+		source = 'drivers_upload'
+		OR (
+			LOWER(COALESCE(email, '')) NOT LIKE '%gmail.com' 
+			AND LOWER(COALESCE(email, '')) NOT LIKE '%parent%' 
+			AND LOWER(COALESCE(email, '')) NOT LIKE '%parents%'
+			AND LOWER(COALESCE(email, '')) NOT REGEXP '\\.[a-z]{2,4}[0-9]{2}@'
+			AND (LOWER(COALESCE(email, '')) LIKE '%bitsathy.ac.in' OR LOWER(COALESCE(email, '')) LIKE '%bitsathy.in')
+		)
+	) AND phone IS NOT NULL AND TRIM(phone) != '' AND TRIM(phone) != '0'`
+	whereClause := "WHERE " + validDirectoryFilter
 	var args []interface{}
 
 	if searchQuery != "" {
-		whereClause += " AND (LOWER(name) LIKE ? OR LOWER(email) LIKE ? OR LOWER(phone) LIKE ? OR LOWER(department) LIKE ? OR LOWER(job_title) LIKE ?)"
+		whereClause += " AND (LOWER(name) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ? OR LOWER(phone) LIKE ? OR LOWER(department) LIKE ? OR LOWER(job_title) LIKE ?)"
 		like := "%" + searchQuery + "%"
 		args = append(args, like, like, like, like, like)
 	}
@@ -850,18 +858,13 @@ func (h *FacultyDirectoryHandler) GetFacultyDirectory(c *gin.Context) {
 		totalPages = 0
 	}
 
-	deptRows, deptErr := h.DB.Query(`
+	deptRows, deptErr := h.DB.Query(fmt.Sprintf(`
 		SELECT COALESCE(NULLIF(TRIM(department), ''), 'Faculty & Staff') AS dept_name, COUNT(*) AS count
 		FROM faculty_directory
-		WHERE LOWER(email) NOT LIKE '%gmail.com' 
-			AND LOWER(email) NOT LIKE '%parent%' 
-			AND LOWER(email) NOT LIKE '%parents%'
-			AND LOWER(email) NOT REGEXP '\\.[a-z]{2,4}[0-9]{2}@'
-			AND (LOWER(email) LIKE '%bitsathy.ac.in' OR LOWER(email) LIKE '%bitsathy.in')
-			AND phone IS NOT NULL AND TRIM(phone) != '' AND TRIM(phone) != '0'
+		WHERE %s
 		GROUP BY dept_name
 		ORDER BY dept_name ASC
-	`)
+	`, validDirectoryFilter))
 	departments := make([]gin.H, 0)
 	if deptErr == nil {
 		defer deptRows.Close()
@@ -881,7 +884,7 @@ func (h *FacultyDirectoryHandler) GetFacultyDirectory(c *gin.Context) {
 	var queryArgs []interface{}
 	if isAll {
 		dataQuery = fmt.Sprintf(`
-			SELECT id, name, email, phone, COALESCE(photo_url, ''), COALESCE(department, ''), COALESCE(job_title, ''), DATE_FORMAT(updated_at, '%%%%Y-%%%%m-%%%%dT%%%%H:%%%%i:%%%%sZ')
+			SELECT id, name, COALESCE(email, ''), phone, COALESCE(photo_url, ''), COALESCE(department, ''), COALESCE(job_title, ''), COALESCE(source, ''), DATE_FORMAT(updated_at, '%%%%Y-%%%%m-%%%%dT%%%%H:%%%%i:%%%%sZ')
 			FROM faculty_directory
 			%s
 			ORDER BY name ASC
@@ -890,7 +893,7 @@ func (h *FacultyDirectoryHandler) GetFacultyDirectory(c *gin.Context) {
 	} else {
 		offset := (page - 1) * limit
 		dataQuery = fmt.Sprintf(`
-			SELECT id, name, email, phone, COALESCE(photo_url, ''), COALESCE(department, ''), COALESCE(job_title, ''), DATE_FORMAT(updated_at, '%%%%Y-%%%%m-%%%%dT%%%%H:%%%%i:%%%%sZ')
+			SELECT id, name, COALESCE(email, ''), phone, COALESCE(photo_url, ''), COALESCE(department, ''), COALESCE(job_title, ''), COALESCE(source, ''), DATE_FORMAT(updated_at, '%%%%Y-%%%%m-%%%%dT%%%%H:%%%%i:%%%%sZ')
 			FROM faculty_directory
 			%s
 			ORDER BY name ASC
@@ -909,8 +912,9 @@ func (h *FacultyDirectoryHandler) GetFacultyDirectory(c *gin.Context) {
 	list := make([]FacultyMember, 0)
 	for rows.Next() {
 		var f FacultyMember
-		if err := rows.Scan(&f.ID, &f.Name, &f.Email, &f.Phone, &f.PhotoURL, &f.Department, &f.JobTitle, &f.UpdatedAt); err == nil {
-			if isValidFacultyRecord(f.Email, f.Phone) {
+		var src string
+		if err := rows.Scan(&f.ID, &f.Name, &f.Email, &f.Phone, &f.PhotoURL, &f.Department, &f.JobTitle, &src, &f.UpdatedAt); err == nil {
+			if src == "drivers_upload" || isValidFacultyRecord(f.Email, f.Phone) {
 				list = append(list, f)
 			}
 		}
