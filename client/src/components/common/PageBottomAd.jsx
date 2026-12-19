@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AdSenseUnit from "./AdSenseUnit.jsx";
 import { useHasPersistentAdLayout } from "./PersistentAdContext.jsx";
+import { ARE_ADS_DISABLED } from "@/config/ads.js";
 
 const desktopSlotId = "1739341970";
 const mobileSlotId = "8057338318";
@@ -29,7 +30,7 @@ export default function PageBottomAd({ className = "", isShell = false }) {
     ));
   }, []);
 
-  if (hasPersistentShell && !isShell) return null;
+  if (ARE_ADS_DISABLED || (hasPersistentShell && !isShell)) return null;
 
   const allSlots = [desktopSlotId, mobileSlotId];
   const activeSlotId = isDesktop ? desktopSlotId : mobileSlotId;
