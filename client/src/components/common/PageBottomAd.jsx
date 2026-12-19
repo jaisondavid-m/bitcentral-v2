@@ -1,30 +1,35 @@
 import { useCallback, useEffect, useState } from "react";
 import AdSenseUnit from "./AdSenseUnit.jsx";
+import { useHasPersistentAdLayout } from "./PersistentAdContext.jsx";
 
 const desktopSlotId = "1739341970";
 const mobileSlotId = "8057338318";
 const desktopMediaQuery = "(min-width: 1024px)";
 
-export default function PageBottomAd({ className = "" }) {
+export default function PageBottomAd({ className = "", isShell = false }) {
+  const hasPersistentShell = useHasPersistentAdLayout();
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== "undefined" && window.matchMedia(desktopMediaQuery).matches
   );
   const [unfilledSlots, setUnfilledSlots] = useState({});
 
   useEffect(() => {
+    if (hasPersistentShell && !isShell) return undefined;
     const mediaQuery = window.matchMedia(desktopMediaQuery);
     const updateViewport = () => setIsDesktop(mediaQuery.matches);
 
     updateViewport();
     mediaQuery.addEventListener("change", updateViewport);
     return () => mediaQuery.removeEventListener("change", updateViewport);
-  }, []);
+  }, [hasPersistentShell, isShell]);
 
   const handleUnfilled = useCallback((slotId) => {
     setUnfilledSlots((previous) => (
       previous[slotId] ? previous : { ...previous, [slotId]: true }
     ));
   }, []);
+
+  if (hasPersistentShell && !isShell) return null;
 
   const allSlots = [desktopSlotId, mobileSlotId];
   const activeSlotId = isDesktop ? desktopSlotId : mobileSlotId;
